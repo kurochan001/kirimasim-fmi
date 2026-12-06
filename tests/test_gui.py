@@ -152,3 +152,11 @@ def test_closing_the_window_stops_the_run(qapp, start_mock):
     finally:
         thread.stop()
         thread.wait()
+
+
+def test_display_defaults_do_not_override_the_user():
+    environ = {"QT_SCALE_FACTOR": "2", "XCURSOR_SIZE": "48"}
+    app.set_display_defaults(environ)
+    assert environ["QT_SCALE_FACTOR"] == "2" and environ["XCURSOR_SIZE"] == "48"
+    assert environ["QT_ENABLE_HIGHDPI_SCALING"] == "0" and environ["QT_FONT_DPI"] == "96"
+    assert set(environ) == set(app.DISPLAY_DEFAULTS)

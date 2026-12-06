@@ -816,18 +816,32 @@ class FmiMainWindow(QMainWindow):
         self.append_log("INFO", "🗑️ 表示をクリアしました")
 
 
+# Fix HiDPI scaling issues - disable auto scaling to prevent large cursor.
+# QT_AUTO_SCREEN_SCALE_FACTOR is Qt 5's; QT_ENABLE_HIGHDPI_SCALING is the
+# Qt 6 variable that replaces Qt 5's AA_DisableHighDpiScaling attribute.
+# XCURSOR_SIZE is the X11 cursor size (for WSL2/Linux).
+DISPLAY_DEFAULTS = {
+    "QT_AUTO_SCREEN_SCALE_FACTOR": "0",
+    "QT_ENABLE_HIGHDPI_SCALING": "0",
+    "QT_SCALE_FACTOR": "1.0",
+    "QT_FONT_DPI": "96",  # Standard DPI
+    "XCURSOR_SIZE": "24",  # Standard cursor size
+}
+
+
+def set_display_defaults(environ=os.environ):
+    """Set DISPLAY_DEFAULTS, but only the variables the user has not set
+
+    A user whose screen needs scaling can still set them, for example
+    QT_SCALE_FACTOR=2, before starting the GUI.
+    """
+    for name, value in DISPLAY_DEFAULTS.items():
+        environ.setdefault(name, value)
+
+
 def main():
     """Main entry point"""
-    # Fix HiDPI scaling issues - disable auto scaling to prevent large cursor.
-    # QT_AUTO_SCREEN_SCALE_FACTOR is Qt 5's; QT_ENABLE_HIGHDPI_SCALING is the
-    # Qt 6 variable that replaces Qt 5's AA_DisableHighDpiScaling attribute.
-    os.environ["QT_AUTO_SCREEN_SCALE_FACTOR"] = "0"
-    os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"
-    os.environ["QT_SCALE_FACTOR"] = "1.0"
-    os.environ["QT_FONT_DPI"] = "96"  # Standard DPI
-
-    # X11 cursor size settings (for WSL2/Linux)
-    os.environ["XCURSOR_SIZE"] = "24"  # Standard cursor size
+    set_display_defaults()
 
     # Disable high DPI scaling completely
     QApplication.setAttribute(Qt.ApplicationAttribute.AA_Use96Dpi, True)
