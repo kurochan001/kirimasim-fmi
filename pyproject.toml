@@ -56,3 +56,9 @@ extend-exclude = ["src/kirimasim_fmi/proto/*_pb2*.py"]
 # pycodestyle, Pyflakes and import order; set in full so that a newer ruff's
 # defaults do not change the check.
 select = ["E", "F", "W", "I"]
+
+[tool.ruff.lint.isort]
+# The modules generated from proto/ exist only after a build, and ruff sorts
+# an import of a missing module as third-party. Naming the package keeps the
+# order the same with and without the generated code, as in CI's lint job.
+known-first-party = ["kirimasim_fmi"]
