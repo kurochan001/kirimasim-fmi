@@ -114,8 +114,9 @@ class MultiSimulation:
         """
         results = []
 
-        # Determine number of workers
-        num_workers = self.max_workers or len(self.fmus)
+        # Determine number of workers; at least one, as ThreadPoolExecutor
+        # refuses 0 when there are no instances.
+        num_workers = self.max_workers or max(1, len(self.fmus))
 
         def step_fmu(name: str, fmu: FmuInstance) -> FmuStepResult:
             """Execute single FMU step"""

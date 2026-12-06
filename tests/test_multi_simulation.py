@@ -28,3 +28,8 @@ def test_cleanup_all_disconnects_even_if_freeing_fails(start_mock):
         assert fmu.instance_id is not None  # the backend refused to free it
         assert fmu.channel is None and fmu.stub is None
 
+
+def test_parallel_step_without_instances_matches_sequential():
+    parallel, sequential = MultiSimulation(), MultiSimulation()
+    assert parallel.do_step_parallel(0.5) == sequential.do_step_sequential(0.5) == []
+    assert parallel.current_time == sequential.current_time == 0.5
