@@ -190,7 +190,7 @@ Out of scope: Model Exchange, Scheduled Execution, clocks, arrays, FMI 2, and FM
 
 - [ ] The owner decides E1–E11 (recommendations above)
 - [ ] Carry out M0
-- [ ] The owner reviews the new repository and makes it public
+- [x] The owner reviews the new repository and makes it public (2026-12-06)
 - [ ] Check whether FMPy's Container FMU runs FMI 3 components (E8)
 - [ ] After the repository is public, ask whether kirimasim-ams's extension plan should link to this plan
 
