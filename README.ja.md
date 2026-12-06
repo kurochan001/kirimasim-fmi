@@ -39,7 +39,11 @@ M0 の今は FMU ファイルを読み込めず、動かせるのはモックの
 - `FmuInstance` は、独自の gRPC プロトコル `fmi3_remote.proto` で、バックエンドのサーバ上の FMU のインスタンス一つを動かします。ライフサイクル、早期リターン付きの `DoStep`、Float64・Int32・Boolean の変数、状態の保存と復元です。
 - `MultiSimulation` は複数のインスタンスを、スレッドで、または一つずつ進めます。どれかが早期リターンしたら、全体をそろえてロールバックします。
 - 開発とテストのためのモックのバックエンド `python -m kirimasim_fmi.mock`。
-- インスタンス一つを動かして変数をプロットする GUI `kirimasim-fmi-gui`。
+- インスタンス一つを動かして変数をプロットする、英語と日本語の GUI `kirimasim-fmi-gui`。
+
+![実行後の GUI。左に、サーバーのアドレスとインスタンス名、開始時刻・終了時刻・ステップサイズ・許容誤差、開始・停止・クリアのボタン、各変数の最後の値。右に、上段は Real[0] と Real[1]、下段は Int32[10] と Boolean[20] の時間変化のグラフと、実行のログ。](docs/images/gui.ja.png)
+
+既定の設定（0〜10 s、ステップ 0.1 s）で、モックを相手に 1 回実行したあとの GUI です。モックは Real[0] を t、Real[1] を t²、Int32[10] をステップ数、Boolean[20] を t > 0 かどうかにします。表示は英語で、`--lang ja` を付けるか、ロケールが日本語のときは日本語になります（この画像は日本語）。2026-12-06 に、macOS 27.2.1、Python 3.14.7、PySide6 6.12.1、matplotlib 3.11.2 と Qt のオフスクリーンのプラットフォームで撮りました。Linux と Windows での見え方は確認していません。
 
 ![kirimasim_fmi パッケージは Python のプロセスで動く。サンプル、GUI、スクリプトは FmuInstance を直接、または複数のインスタンスを進める MultiSimulation を通して使う。FmuInstance は、instance_id を指定した gRPC のリクエストを TLS なしでバックエンドのサーバに送り、base.status と値を受け取る。M0 のバックエンドはモックで、インスタンスごとに小さなモデルを一つ持つ。予定：M1 でサーバなしに FMU ファイルを読み込み、M4 で FMU ごとに別のプロセスで動かす。](docs/diagrams/architecture.ja.svg)
 

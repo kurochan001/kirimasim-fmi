@@ -39,7 +39,11 @@ Milestone M0 of the [plan](docs/notes/plan.md), which sets up the repository wit
 - `FmuInstance` drives one FMU instance on a backend server through the project's own gRPC protocol, `fmi3_remote.proto`: life cycle, `DoStep` with early return, Float64, Int32 and Boolean variables, and state save and restore.
 - `MultiSimulation` steps several instances, in threads or one by one, with a coordinated rollback when one returns early.
 - A mock backend, `python -m kirimasim_fmi.mock`, for development and tests.
-- A GUI, `kirimasim-fmi-gui`, that runs one instance and plots its variables.
+- A GUI, `kirimasim-fmi-gui`, in English or Japanese, that runs one instance and plots its variables.
+
+![The GUI after a run. On the left, the server address and the instance name, the start time, stop time, step size and tolerance, the start, stop and clear buttons, and the last value of each variable. On the right, Real[0] and Real[1] plotted against time above, Int32[10] and Boolean[20] below, and the log of the run.](docs/images/gui.png)
+
+The GUI after one run with its default settings, from 0 to 10 s in steps of 0.1 s, against the mock, which sets Real[0] to t, Real[1] to t², Int32[10] to the number of steps, and Boolean[20] to whether t > 0. The window is in English, or in Japanese with `--lang ja` or a Japanese locale. Captured on 2026-12-06 on macOS 27.2.1 with Python 3.14.7, PySide6 6.12.1, matplotlib 3.11.2 and Qt's offscreen platform; how it looks on Linux and Windows was not checked.
 
 ![The kirimasim_fmi package runs in a Python process. The examples, the GUI or a script use FmuInstance directly, or through MultiSimulation, which steps several instances. Each FmuInstance sends gRPC requests naming an instance_id to a backend server, without TLS, and gets base.status and values back. At M0 the backend is the mock, which keeps one small model per instance. Planned: M1 loads FMU files without a server, and M4 runs each FMU in its own process.](docs/diagrams/architecture.svg)
 
