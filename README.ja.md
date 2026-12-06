@@ -10,7 +10,7 @@
 
 Python で書いた FMI 3 の協調シミュレーションのマスターです。FMI 3 の Co-Simulation FMU を動かし、まとめて進め、イベントには早期リターンとロールバックで対応します。kirimasim シリーズの中ではインポーター（FMU を読み込んで動かす側）を受け持ちます。[kirimasim-ams](https://github.com/kurochan001/kirimasim-ams) のマイルストーン M14〜M16 がアナログ・デジタル・ミックスドシグナルの FMU を作り、kirimasim-fmi はそれらを、他のツールで作った FMU と組み合わせて動かす予定です。
 
-![2026-12-06 時点の kirimasim シリーズ。SystemVerilog シミュレータの kirimasim と SPICE 回路シミュレータの kirimaspice を、ミックスドシグナルのブリッジ kirimasim-ams が VPI と kirimaspice の C API でつなぎ、M1〜M5 を終えている。kirimasim-tests と kirimasim-uvm-tests は kirimasim を IEEE 1800-2023 と IEEE 1800.2-2020 に照らしてテストし、kirimasim-regress は検証計画から回帰テストを実行する。予定：kirimasim-ams の M14〜M16 がアナログ・デジタル・ミックスドシグナルの FMI 3 の FMU を作り、M0 の段階にあるこのリポジトリ kirimasim-fmi が M5 からそれらを、M1 からプラントモデルなどほかのツールの FMU を動かす。](docs/diagrams/series.ja.svg)
+![2026-12-06 時点の kirimasim シリーズ。SystemVerilog シミュレータの kirimasim と SPICE 回路シミュレータの kirimaspice を、ミックスドシグナルのブリッジ kirimasim-ams が VPI と kirimaspice の C API でつなぎ、M1〜M5 を終えている。kirimasim-tests と kirimasim-uvm-tests は kirimasim を IEEE 1800-2023 と IEEE 1800.2-2020 に照らしてテストし、kirimasim-regress は検証計画から回帰テストを実行する。予定：kirimasim-ams の M14〜M16 がアナログ・デジタル・ミックスドシグナルの FMI 3 の FMU を作り、M0 の段階にあるこのリポジトリ kirimasim-fmi が M5 からそれらを、M1 からプラントモデルなどほかのツールの FMU を動かす。提案中で未決定：M8 として、プロキシ FMU により、FMPy や fmusim などほかの FMI 3 のインポーターが kirimasim-fmi を通して別のマシンの FMU を動かせるようにする。](docs/diagrams/series.ja.svg)
 
 ## 何に使えるか
 

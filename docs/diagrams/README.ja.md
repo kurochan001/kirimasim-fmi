@@ -6,7 +6,7 @@
 
 | 図 | 示すもの | 表示している文書 |
 | --- | --- | --- |
-| [kirimasim シリーズ](series.ja.svg) | シリーズのリポジトリ、そのつながり、kirimasim-fmi の位置と、予定のもの | [README](../../README.ja.md) |
+| [kirimasim シリーズ](series.ja.svg) | シリーズのリポジトリ、そのつながり、kirimasim-fmi の位置と、予定のものと提案中のプロキシ FMU | [README](../../README.ja.md) |
 | [M0 の構成](architecture.ja.svg) | Python のマスター、gRPC のプロトコル、モックのバックエンド。M1 と M4 で変わること | [README](../../README.ja.md#今の段階)、[リファレンスマニュアル](../REFERENCE_MANUAL.ja.md#パッケージ) |
 | [インスタンス一つの呼び出し](instance-lifecycle.ja.svg) | `FmuInstance` のメソッドを呼ぶ順、それぞれが送る RPC、呼び出しのあとの FMI の状態 | [リファレンスマニュアル](../REFERENCE_MANUAL.ja.md#fmuinstance)、[ユーザーマニュアル](../USER_MANUAL.ja.md#python-から使う) |
 | [協調ロールバック](coordinated-rollback.ja.svg) | 3 つのインスタンスでの `MultiSimulation.do_step_with_rollback` の手順と、H′ ≤ 0 の場合 | [リファレンスマニュアル](../REFERENCE_MANUAL.ja.md#ロールバック) |

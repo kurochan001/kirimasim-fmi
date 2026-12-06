@@ -2,7 +2,7 @@
   <!-- Copyright (c) 2026 The kirimasim-fmi Authors -->
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
   <title id="title">The kirimasim series and where kirimasim-fmi stands in it</title>
-  <desc id="desc">The kirimasim series as of 2026-12-06. kirimasim is a SystemVerilog simulator and kirimaspice a SPICE circuit simulator, both in C++23. kirimasim-ams is a mixed-signal bridge between them: it connects to kirimasim through VPI and to kirimaspice through its C API, and its milestones M1 to M5 are complete. kirimasim-tests and kirimasim-uvm-tests are conformance tests of IEEE 1800-2023 SystemVerilog and of IEEE 1800.2-2020 UVM, and kirimasim-regress runs regressions from a verification plan; they test kirimasim or run on it. Planned: kirimasim-ams M14 to M16 are to package analog, digital and mixed-signal blocks as FMI 3 Co-Simulation FMUs, and kirimasim-fmi, this repository, at M0, is to run them from M5, together with FMUs of other tools such as plant models of a motor or a power supply, from M1. In M5 it is to compare the analog and digital FMUs coupled by it with the same design as one mixed-signal FMU.</desc>
+  <desc id="desc">The kirimasim series as of 2026-12-06. kirimasim is a SystemVerilog simulator and kirimaspice a SPICE circuit simulator, both in C++23. kirimasim-ams is a mixed-signal bridge between them: it connects to kirimasim through VPI and to kirimaspice through its C API, and its milestones M1 to M5 are complete. kirimasim-tests and kirimasim-uvm-tests are conformance tests of IEEE 1800-2023 SystemVerilog and of IEEE 1800.2-2020 UVM, and kirimasim-regress runs regressions from a verification plan; they test kirimasim or run on it. Planned: kirimasim-ams M14 to M16 are to package analog, digital and mixed-signal blocks as FMI 3 Co-Simulation FMUs, and kirimasim-fmi, this repository, at M0, is to run them from M5, together with FMUs of other tools such as plant models of a motor or a power supply, from M1. In M5 it is to compare the analog and digital FMUs coupled by it with the same design as one mixed-signal FMU. Proposed and not decided: as M8, a proxy FMU would let other FMI 3 importers, such as FMPy or fmusim, run an FMU on another machine through kirimasim-fmi; it is made only if the owner decides E11 for it.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; fill: #243847; }
     .mono { font-family: ui-monospace, Menlo, Consolas, "Hiragino Sans", monospace; }
@@ -66,9 +66,16 @@
   <text x="806" y="522" class="note" text-anchor="middle">a motor or a power supply</text>
   <path d="M676 497H616" fill="none" stroke="#145c86" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#fmi)"/>
   <text x="646" y="487" class="note" text-anchor="middle" style="fill: #145c86">from M1</text>
-  <text x="24" y="474" class="note">In M5, kirimasim-fmi is to compare the</text>
-  <text x="24" y="494" class="note">analog and digital FMUs coupled by it</text>
-  <text x="24" y="514" class="note">with the same design as one M16 FMU.</text>
+  <text x="24" y="350" class="note">In M5, kirimasim-fmi is to compare the</text>
+  <text x="24" y="370" class="note">analog and digital FMUs coupled by it</text>
+  <text x="24" y="390" class="note">with the same design as one M16 FMU.</text>
+  <rect x="24" y="454" width="224" height="86" rx="8" fill="#ffffff" stroke="#145c86" stroke-dasharray="2 4" stroke-width="2"/>
+  <text x="136" y="482" class="label strong" text-anchor="middle">Other FMI 3 importers</text>
+  <text x="136" y="504" class="note" text-anchor="middle">FMPy, fmusim, …</text>
+  <text x="136" y="522" class="note" text-anchor="middle">run an FMU on another machine</text>
+  <path d="M248 497H344" fill="none" stroke="#145c86" stroke-width="2" stroke-dasharray="2 4" marker-end="url(#fmi)"/>
+  <text x="298" y="487" class="note" text-anchor="middle" style="fill: #145c86">proxy FMU</text>
+  <text x="298" y="516" class="note" text-anchor="middle" style="fill: #145c86">M8 · E11</text>
   <rect x="660" y="34" width="28" height="18" rx="4" fill="#eff6fa" stroke="#145c86" stroke-width="3"/>
   <rect x="660" y="62" width="28" height="18" rx="4" fill="#f6f7f8" stroke="#c0c8cd"/>
   <rect x="820" y="34" width="28" height="18" rx="4" fill="#ffffff" stroke="#145c86" stroke-dasharray="4 3"/>
@@ -77,7 +84,9 @@
   <text x="698" y="76" class="note">exists</text>
   <text x="858" y="48" class="note">planned</text>
   <text x="858" y="76" class="note">another tool</text>
+  <rect x="660" y="90" width="28" height="18" rx="4" fill="#ffffff" stroke="#145c86" stroke-dasharray="2 3" stroke-width="2"/>
+  <text x="698" y="104" class="note">proposed, not decided</text>
   <path d="M16 556H944" stroke="#c6d1d4"/>
-  <text x="20" y="576" class="note">Dashed boxes and arrows are planned, not built. kirimasim-fmi loads no FMU files yet.</text>
+  <text x="20" y="576" class="note">Dashed boxes and arrows are planned, dotted ones proposed and not decided; none is built. kirimasim-fmi loads no FMU files yet.</text>
   <text x="20" y="594" class="note">The other repositories are described as their READMEs stood on 2026-12-06.</text>
 </svg>
