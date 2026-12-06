@@ -17,6 +17,7 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from kirimasim_fmi.gui import app  # noqa: E402
 from kirimasim_fmi.mock import MockFmi3RemoteServicer  # noqa: E402
+from kirimasim_fmi.proto.fmi3_remote_pb2 import BaseResponse, DoStepResponse, Fmi3Status  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -108,3 +109,26 @@ def test_step_size_input_cannot_be_zero(qapp):
     window.step_size_input.setValue(0.0)
     assert window.step_size_input.value() > 0.0
     window.close()
+
+
+class FailingStepServicer(MockFmi3RemoteServicer):
+    """The mock, answering ERROR to the third DoStep"""
+
+    def __init__(self):
+        super().__init__()
+        self.calls = 0
+
+    def DoStep(self, request, context):
+        self.calls += 1
+        if self.calls == 3:
+            return DoStepResponse(base=BaseResponse(status=Fmi3Status.FMI3_STATUS_ERROR, status_msg="broken"))
+        return super().DoStep(request, context)
+
+
+def test_simulation_thread_frees_the_instance_after_an_error(qapp, start_mock):
+    address, servicer = start_mock(FailingStepServicer())
+    times, _, finished = run_thread(address, 0.0, 1.0, 0.25)
+    assert [ok for ok, _ in finished] == [False]
+    assert "broken" in finished[0][1]
+    assert times == [0.25, 0.5]
+    assert servicer.instances == {}  # freed, not left on the backend

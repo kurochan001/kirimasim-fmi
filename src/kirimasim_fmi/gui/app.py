@@ -239,6 +239,7 @@ class SimulationThread(QThread):
 
     def run(self):
         """Execute simulation in background thread"""
+        fmu = None
         try:
             self.log_signal.emit("INFO", "🚀 シミュレーション開始...")
 
@@ -360,6 +361,19 @@ class SimulationThread(QThread):
         except Exception as e:
             self.log_signal.emit("ERROR", f"❌ エラー: {str(e)}")
             self.finished_signal.emit(False, f"❌ エラー: {str(e)}")
+
+        finally:
+            # After an error, free the instance and close the channel, so
+            # that no instance is left on the backend. After a normal run
+            # both are already done, and this does nothing.
+            if fmu is not None:
+                try:
+                    if fmu.instance_id is not None:
+                        fmu.free_instance()
+                except Exception as e:
+                    self.log_signal.emit("WARNING", f"⚠️ インスタンスを解放できません: {str(e)}")
+                finally:
+                    fmu.disconnect()
 
     def stop(self):
         """Stop simulation"""
