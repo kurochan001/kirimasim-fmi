@@ -10,6 +10,8 @@
 
 An FMI 3 co-simulation master, written in Python. It drives FMI 3 Co-Simulation FMUs and steps them together, with early return and rollback for events. In the kirimasim series it is the importer, the side that loads and runs FMUs: milestones M14–M16 of [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams) make analog, digital and mixed-signal FMUs, and kirimasim-fmi is to run them together with FMUs made by other tools.
 
+It is to work on both sides of FMI: as an importer that runs FMUs and, if the proposed M8 is decided, as the FMU side for other importers. They would load a proxy FMU that kirimasim-fmi makes, and through it run the real FMU on another machine; kirimasim-fmi itself does not become an FMU.
+
 ![The kirimasim series on 2026-12-06. kirimasim, a SystemVerilog simulator, and kirimaspice, a SPICE circuit simulator, are joined by kirimasim-ams, a mixed-signal bridge that uses VPI and kirimaspice's C API and has completed M1 to M5. kirimasim-tests and kirimasim-uvm-tests test kirimasim against IEEE 1800-2023 and IEEE 1800.2-2020, and kirimasim-regress runs regressions from a verification plan. Planned: kirimasim-ams M14 to M16 make analog, digital and mixed-signal FMI 3 FMUs, and kirimasim-fmi, this repository at M0, runs them from M5, with FMUs of other tools, such as plant models, from M1. Proposed and not decided: as M8, a proxy FMU would let other FMI 3 importers, such as FMPy or fmusim, run an FMU on another machine through kirimasim-fmi.](docs/diagrams/series.svg)
 
 ## What it is for
@@ -20,6 +22,7 @@ kirimasim-fmi is for running models made by different tools as one simulation, w
 - Checking the error of co-simulation: an analog FMU and a digital FMU connected by this master, compared with the same design as one mixed-signal FMU, such as a PLL (M5).
 - Handling events that cross FMUs, such as a switch or an impact, with early return, Event Mode and rollback (M3).
 - Running one FMU from the command line and writing its results as CSV (M1), and running FMUs in separate processes or on other machines (M4).
+- Proposed, not decided: letting other FMI 3 importers, such as FMPy or fmusim, use an FMU on another machine through a proxy FMU that kirimasim-fmi makes (M8, decision E11).
 
 At M0 it loads no FMU files and drives only the mock backend, so for now it serves to:
 

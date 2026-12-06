@@ -10,6 +10,8 @@
 
 Python で書いた FMI 3 の協調シミュレーションのマスターです。FMI 3 の Co-Simulation FMU を動かし、まとめて進め、イベントには早期リターンとロールバックで対応します。kirimasim シリーズの中ではインポーター（FMU を読み込んで動かす側）を受け持ちます。[kirimasim-ams](https://github.com/kurochan001/kirimasim-ams) のマイルストーン M14〜M16 がアナログ・デジタル・ミックスドシグナルの FMU を作り、kirimasim-fmi はそれらを、他のツールで作った FMU と組み合わせて動かす予定です。
 
+FMI の両側で働くことを目指します。FMU を動かすインポーターとして働き、提案中の M8 が決まれば、ほかのインポーターから見た FMU の側にもなります。そのときほかのインポーターが読み込むのは kirimasim-fmi が作るプロキシ FMU で、その先で本物の FMU が別のマシンで動きます。kirimasim-fmi そのものが FMU になるわけではありません。
+
 ![2026-12-06 時点の kirimasim シリーズ。SystemVerilog シミュレータの kirimasim と SPICE 回路シミュレータの kirimaspice を、ミックスドシグナルのブリッジ kirimasim-ams が VPI と kirimaspice の C API でつなぎ、M1〜M5 を終えている。kirimasim-tests と kirimasim-uvm-tests は kirimasim を IEEE 1800-2023 と IEEE 1800.2-2020 に照らしてテストし、kirimasim-regress は検証計画から回帰テストを実行する。予定：kirimasim-ams の M14〜M16 がアナログ・デジタル・ミックスドシグナルの FMI 3 の FMU を作り、M0 の段階にあるこのリポジトリ kirimasim-fmi が M5 からそれらを、M1 からプラントモデルなどほかのツールの FMU を動かす。提案中で未決定：M8 として、プロキシ FMU により、FMPy や fmusim などほかの FMI 3 のインポーターが kirimasim-fmi を通して別のマシンの FMU を動かせるようにする。](docs/diagrams/series.ja.svg)
 
 ## 何に使えるか
@@ -20,6 +22,7 @@ kirimasim-fmi は、別々のツールで作ったモデルを、それぞれが
 - 協調シミュレーションの誤差の確認：アナログの FMU とデジタルの FMU をこのマスターでつないだ結果を、同じ設計を一つにまとめたミックスドシグナルの FMU（PLL など）の結果と比べる（M5）。
 - FMU をまたぐイベントの扱い：切り替えや衝突などのイベントを、早期リターン、Event Mode、ロールバックで扱う（M3）。
 - FMU を一つコマンドで動かして結果を CSV に書くこと（M1）と、FMU を別プロセスや別マシンで動かすこと（M4）。
+- 提案中で未決定：kirimasim-fmi が作るプロキシ FMU を通して、FMPy や fmusim などほかの FMI 3 のインポーターが、別のマシンの FMU を使えるようにする（M8、決めること E11）。
 
 M0 の今は FMU ファイルを読み込めず、動かせるのはモックのバックエンドだけです。そのため今の用途は次のとおりです。
 
