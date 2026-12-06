@@ -17,7 +17,7 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from kirimasim_fmi.gui import app  # noqa: E402
 from kirimasim_fmi.mock import MockFmi3RemoteServicer  # noqa: E402
-from kirimasim_fmi.proto.fmi3_remote_pb2 import BaseResponse, DoStepResponse, Fmi3Status  # noqa: E402
+from kirimasim_fmi.proto import fmi3_remote_pb2 as pb  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -121,7 +121,7 @@ class FailingStepServicer(MockFmi3RemoteServicer):
     def DoStep(self, request, context):
         self.calls += 1
         if self.calls == 3:
-            return DoStepResponse(base=BaseResponse(status=Fmi3Status.FMI3_STATUS_ERROR, status_msg="broken"))
+            return pb.DoStepResponse(base=pb.BaseResponse(status=pb.FMI3_STATUS_ERROR, status_msg="broken"))
         return super().DoStep(request, context)
 
 

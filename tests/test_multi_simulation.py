@@ -4,15 +4,15 @@
 
 from kirimasim_fmi import FmuInstance, MultiSimulation
 from kirimasim_fmi.mock import MockFmi3RemoteServicer
-from kirimasim_fmi.proto.fmi3_remote_pb2 import BaseResponse, Fmi3Status, FreeInstanceResponse
+from kirimasim_fmi.proto import fmi3_remote_pb2 as pb
 
 
 class FailingFreeServicer(MockFmi3RemoteServicer):
     """The mock, answering ERROR to every FreeInstance"""
 
     def FreeInstance(self, request, context):
-        return FreeInstanceResponse(base=BaseResponse(status=Fmi3Status.FMI3_STATUS_ERROR,
-                                                      status_msg="cannot free"))
+        return pb.FreeInstanceResponse(base=pb.BaseResponse(status=pb.FMI3_STATUS_ERROR,
+                                                            status_msg="cannot free"))
 
 
 def test_cleanup_all_disconnects_even_if_freeing_fails(start_mock):
