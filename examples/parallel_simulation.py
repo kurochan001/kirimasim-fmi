@@ -9,6 +9,7 @@ and compares performance with sequential execution.
 """
 
 import logging
+import math
 import sys
 import time
 
@@ -22,6 +23,20 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 DEFAULT_ADDRESS = "localhost:50051"
+
+
+def communication_points(start: float, stop: float, step: float) -> list:
+    """The communication points start, start + step, ..., ending at stop
+
+    Each point is start + n * step, not the previous point plus step:
+    adding 0.1 a hundred times gives 9.99999999999998, which is below 10,
+    so a loop that adds up the steps would make a 101st step past the stop
+    time. FMI 3.0.2 makes computing past a defined stop time an error. The
+    last step ends at stop itself, and is shorter if step does not divide
+    the interval.
+    """
+    count = max(0, math.ceil((stop - start) / step - 1e-9))
+    return [start + n * step for n in range(count)] + [stop]
 
 
 def run_parallel_simulation(address: str = DEFAULT_ADDRESS):
@@ -82,11 +97,12 @@ def run_parallel_simulation(address: str = DEFAULT_ADDRESS):
         step_count_parallel = 0
 
         multi_sim.current_time = START_TIME
+        points = communication_points(START_TIME, STOP_TIME, STEP_SIZE)
 
-        while multi_sim.current_time < STOP_TIME:
+        for next_time in points[1:]:
             # Execute all FMUs in parallel
             results = multi_sim.do_step_parallel(
-                step_size=STEP_SIZE,
+                step_size=next_time - multi_sim.current_time,
                 early_return_allowed=False
             )
 
@@ -140,10 +156,10 @@ def run_parallel_simulation(address: str = DEFAULT_ADDRESS):
 
         multi_sim.current_time = START_TIME
 
-        while multi_sim.current_time < STOP_TIME:
+        for next_time in points[1:]:
             # Execute all FMUs sequentially
             results = multi_sim.do_step_sequential(
-                step_size=STEP_SIZE,
+                step_size=next_time - multi_sim.current_time,
                 early_return_allowed=False
             )
 

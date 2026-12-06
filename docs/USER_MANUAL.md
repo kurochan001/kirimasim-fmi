@@ -102,7 +102,7 @@ Check the server address on the left, set the times and the step size, and press
 pytest
 ```
 
-The tests start their own mocks on free ports of `127.0.0.1`, so no mock need be running. They run the four examples in all their modes, check their results, check that no step of size 0 follows a rollback, that the mock stops at the event when it returns early, rejects broken states, listens on `127.0.0.1` by default and refuses a port in use, and that the GUI builds and runs a simulation. Without the `gui` extra, the GUI tests are skipped. On Linux without a display, run them with `QT_QPA_PLATFORM=offscreen`.
+The tests start their own mocks on free ports of `127.0.0.1`, so no mock need be running. They run the four examples in all their modes, check their results, check that no step of size 0 follows a rollback, that the examples do not step past the stop time, that the mock stops at the event when it returns early, rejects broken states, listens on `127.0.0.1` by default and refuses a port in use, and that the GUI builds and runs a simulation. Without the `gui` extra, the GUI tests are skipped. On Linux without a display, run them with `QT_QPA_PLATFORM=offscreen`.
 
 ## Troubleshooting
 

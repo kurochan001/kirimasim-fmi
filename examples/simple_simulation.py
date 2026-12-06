@@ -13,6 +13,7 @@ This example demonstrates the basic usage of FmuInstance:
 """
 
 import logging
+import math
 import sys
 
 from kirimasim_fmi import FmuInstance
@@ -25,6 +26,20 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 DEFAULT_ADDRESS = "localhost:50051"
+
+
+def communication_points(start: float, stop: float, step: float) -> list:
+    """The communication points start, start + step, ..., ending at stop
+
+    Each point is start + n * step, not the previous point plus step:
+    adding 0.1 a hundred times gives 9.99999999999998, which is below 10,
+    so a loop that adds up the steps would make a 101st step past the stop
+    time. FMI 3.0.2 makes computing past a defined stop time an error. The
+    last step ends at stop itself, and is shorter if step does not divide
+    the interval.
+    """
+    count = max(0, math.ceil((stop - start) / step - 1e-9))
+    return [start + n * step for n in range(count)] + [stop]
 
 
 def run_simple_simulation(address: str = DEFAULT_ADDRESS):
@@ -90,19 +105,19 @@ def run_simple_simulation(address: str = DEFAULT_ADDRESS):
         logger.info("\n7. Running simulation loop...")
         logger.info(f"   Start: {START_TIME}, Stop: {STOP_TIME}, Step: {STEP_SIZE}")
 
-        current_time = START_TIME
         step_count = 0
+        points = communication_points(START_TIME, STOP_TIME, STEP_SIZE)
 
-        while current_time < STOP_TIME:
+        for current_time, next_time in zip(points, points[1:]):
             # Execute one step
             status, event_enc, terminate_sim, early_ret, last_time = fmu.do_step(
                 current_time=current_time,
-                step_size=STEP_SIZE,
+                step_size=next_time - current_time,
                 early_return_allowed=False
             )
 
             step_count += 1
-            current_time += STEP_SIZE
+            current_time = next_time
 
             # Get some variables (example)
             if step_count % 10 == 0:
@@ -119,7 +134,7 @@ def run_simple_simulation(address: str = DEFAULT_ADDRESS):
                 break
 
             if event_enc:
-                logger.info("   Event encountered at t={current_time:.2f}")
+                logger.info(f"   Event encountered at t={current_time:.2f}")
 
         logger.info(f"\n8. Simulation completed ({step_count} steps)")
 
@@ -178,17 +193,15 @@ def run_with_context_manager(address: str = DEFAULT_ADDRESS):
         fmu.exit_initialization_mode()
 
         # Simulation loop
-        current_time = START_TIME
-        while current_time < STOP_TIME:
+        points = communication_points(START_TIME, STOP_TIME, STEP_SIZE)
+        for current_time, next_time in zip(points, points[1:]):
             status, _, terminate, _, _ = fmu.do_step(
                 current_time=current_time,
-                step_size=STEP_SIZE
+                step_size=next_time - current_time
             )
 
             if terminate:
                 break
-
-            current_time += STEP_SIZE
 
         # Terminate
         fmu.terminate()
