@@ -216,6 +216,14 @@ class MockFmi3RemoteServicer(Fmi3RemoteServicer):
         """Helper to create BaseResponse"""
         return BaseResponse(status=status, status_msg=message)
 
+    def _length_error(self, request) -> Optional[BaseResponse]:
+        """An ERROR response if value_refs and values differ in length"""
+        if len(request.value_refs) == len(request.values):
+            return None
+        return self._make_response(Fmi3Status.FMI3_STATUS_ERROR,
+                                   f"{len(request.value_refs)} value references "
+                                   f"but {len(request.values)} values")
+
     # ===== Lifecycle methods =====
 
     def InstantiateCoSimulation(self, request, context):
@@ -425,6 +433,10 @@ class MockFmi3RemoteServicer(Fmi3RemoteServicer):
                 base=self._make_response(Fmi3Status.FMI3_STATUS_ERROR, "Invalid instance")
             )
 
+        error = self._length_error(request)
+        if error is not None:
+            return SetRealResponse(base=error)
+
         fmu = self.instances[instance_id]
 
         for vr, val in zip(request.value_refs, request.values):
@@ -466,6 +478,10 @@ class MockFmi3RemoteServicer(Fmi3RemoteServicer):
                 base=self._make_response(Fmi3Status.FMI3_STATUS_ERROR, "Invalid instance")
             )
 
+        error = self._length_error(request)
+        if error is not None:
+            return SetInt32Response(base=error)
+
         fmu = self.instances[instance_id]
 
         for vr, val in zip(request.value_refs, request.values):
@@ -506,6 +522,10 @@ class MockFmi3RemoteServicer(Fmi3RemoteServicer):
             return SetBooleanResponse(
                 base=self._make_response(Fmi3Status.FMI3_STATUS_ERROR, "Invalid instance")
             )
+
+        error = self._length_error(request)
+        if error is not None:
+            return SetBooleanResponse(base=error)
 
         fmu = self.instances[instance_id]
 

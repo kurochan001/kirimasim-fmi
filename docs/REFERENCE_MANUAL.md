@@ -152,7 +152,7 @@ The single-instance example `examples/rollback_simulation.py` writes the same pr
 | 10 | Int32 | The number of steps taken |
 | 20 | Boolean | Whether t > 0 |
 
-- Each `DoStep` of size h advances t by h and rewrites the four values. A `Set*` call writes any value reference, and the next step rewrites 0, 1, 10 and 20; a `Get*` call of an unknown one returns 0 or false.
+- Each `DoStep` of size h advances t by h and rewrites the four values. A `Set*` call writes any value reference, and the next step rewrites 0, 1, 10 and 20; a `Get*` call of an unknown one returns 0 or false. A `Set*` call whose `value_refs` and `values` differ in length gets `ERROR` and writes nothing.
 - `SetupExperiment` sets t to the start time. `terminate_simulation` becomes true once t reaches the stop time, 10.0 unless set.
 - A request with an unknown `instance_id` gets `ERROR`, except `FreeInstance`, which gets `WARNING`.
 - With `--events`, a `DoStep` that allows early return and whose interval (t, t + h] contains an event time returns early at the earliest such time, in whatever order the times were given, with `event_encountered` and `early_return` true. The instance stops at that time, since FMI 3.0.2 makes `lastSuccessfulTime` the FMU's internal time when `fmi3DoStep` returns; an event at the communication point leaves it where it was.
