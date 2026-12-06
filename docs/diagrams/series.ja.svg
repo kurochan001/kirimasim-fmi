@@ -2,7 +2,7 @@
   <!-- Copyright (c) 2026 The kirimasim-fmi Authors -->
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
   <title id="title">kirimasim シリーズと、その中での kirimasim-fmi の位置</title>
-  <desc id="desc">2026-12-06 時点の kirimasim シリーズ。kirimasim は SystemVerilog シミュレータ、kirimaspice は SPICE 回路シミュレータで、どちらも C++23 で書かれている。kirimasim-ams はその二つをつなぐミックスドシグナルのブリッジで、kirimasim とは VPI で、kirimaspice とはその C API でつながり、マイルストーン M1〜M5 を終えている。kirimasim-tests と kirimasim-uvm-tests は IEEE 1800-2023 SystemVerilog と IEEE 1800.2-2020 UVM の適合性テスト、kirimasim-regress は検証計画から回帰テストを実行するもので、kirimasim をテストするか、その上で動く。予定：kirimasim-ams の M14〜M16 がアナログ・デジタル・ミックスドシグナルのブロックを FMI 3 の Co-Simulation FMU にし、M0 の段階にあるこのリポジトリ kirimasim-fmi が、M5 からそれらを、M1 からはモーターや電源のプラントモデルなどほかのツールの FMU を動かす。M5 では、ここでつないだアナログとデジタルの FMU を、同じ設計を一つにしたミックスドシグナルの FMU と比べる。提案中で未決定：M8 として、プロキシ FMU により、FMPy や fmusim などほかの FMI 3 のインポーターが kirimasim-fmi を通して別のマシンの FMU を動かせるようにする。作るのは、オーナーが E11 で作ると決めた場合だけ。</desc>
+  <desc id="desc">2026-12-06 時点の kirimasim シリーズ。kirimasim は SystemVerilog シミュレータ、kirimaspice は SPICE 回路シミュレータで、どちらも C++23 で書かれている。kirimasim-ams はその二つをつなぐミックスドシグナルのブリッジで、kirimasim とは VPI で、kirimaspice とはその C API でつながり、マイルストーン M1〜M5 を終えている。kirimasim-tests と kirimasim-uvm-tests は IEEE 1800-2023 SystemVerilog と IEEE 1800.2-2020 UVM の適合性テスト、kirimasim-regress は検証計画から回帰テストを実行するもので、kirimasim をテストするか、その上で動く。予定：kirimasim-ams の M14〜M16 がアナログ・デジタル・ミックスドシグナルのブロックを FMI 3 の Co-Simulation FMU にし、M0 を終えたこのリポジトリ kirimasim-fmi が、M5 からそれらを、M1 からはモーターや電源のプラントモデルなどほかのツールの FMU を動かす。M5 では、ここでつないだアナログとデジタルの FMU を、同じ設計を一つにしたミックスドシグナルの FMU と比べる。提案中で未決定：M8 として、プロキシ FMU により、FMPy や fmusim などほかの FMI 3 のインポーターが kirimasim-fmi を通して別のマシンの FMU を動かせるようにする。作るのは、オーナーが E11 で作ると決めた場合だけ。</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; fill: #243847; }
     .mono { font-family: ui-monospace, Menlo, Consolas, "Hiragino Sans", monospace; }
@@ -59,7 +59,7 @@
   <rect x="350" y="454" width="260" height="86" rx="8" fill="#eff6fa" stroke="#145c86" stroke-width="3"/>
   <text x="480" y="484" class="body strong mono" text-anchor="middle">kirimasim-fmi</text>
   <text x="480" y="508" class="label" text-anchor="middle">協調シミュレーションのマスター</text>
-  <text x="480" y="528" class="note" text-anchor="middle" style="fill: #145c86">このリポジトリ · M0 の段階</text>
+  <text x="480" y="528" class="note" text-anchor="middle" style="fill: #145c86">このリポジトリ · M0 完了</text>
   <rect x="676" y="454" width="260" height="86" rx="8" fill="#f6f7f8" stroke="#798b96" stroke-dasharray="6 5"/>
   <text x="806" y="482" class="label strong" text-anchor="middle">ほかのツールの FMU</text>
   <text x="806" y="504" class="note" text-anchor="middle">モーターや電源などの</text>

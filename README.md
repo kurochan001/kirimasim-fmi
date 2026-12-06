@@ -12,7 +12,7 @@ An FMI 3 co-simulation master, written in Python. It drives FMI 3 Co-Simulation 
 
 It is to work on both sides of FMI: as an importer that runs FMUs and, if the proposed M8 is decided, as the FMU side for other importers. They would load a proxy FMU that kirimasim-fmi makes, and through it run the real FMU on another machine; kirimasim-fmi itself does not become an FMU.
 
-![The kirimasim series on 2026-12-06. kirimasim, a SystemVerilog simulator, and kirimaspice, a SPICE circuit simulator, are joined by kirimasim-ams, a mixed-signal bridge that uses VPI and kirimaspice's C API and has completed M1 to M5. kirimasim-tests and kirimasim-uvm-tests test kirimasim against IEEE 1800-2023 and IEEE 1800.2-2020, and kirimasim-regress runs regressions from a verification plan. Planned: kirimasim-ams M14 to M16 make analog, digital and mixed-signal FMI 3 FMUs, and kirimasim-fmi, this repository at M0, runs them from M5, with FMUs of other tools, such as plant models, from M1. Proposed and not decided: as M8, a proxy FMU would let other FMI 3 importers, such as FMPy or fmusim, run an FMU on another machine through kirimasim-fmi.](docs/diagrams/series.svg)
+![The kirimasim series on 2026-12-06. kirimasim, a SystemVerilog simulator, and kirimaspice, a SPICE circuit simulator, are joined by kirimasim-ams, a mixed-signal bridge that uses VPI and kirimaspice's C API and has completed M1 to M5. kirimasim-tests and kirimasim-uvm-tests test kirimasim against IEEE 1800-2023 and IEEE 1800.2-2020, and kirimasim-regress runs regressions from a verification plan. Planned: kirimasim-ams M14 to M16 make analog, digital and mixed-signal FMI 3 FMUs, and kirimasim-fmi, this repository, which has completed M0, runs them from M5, with FMUs of other tools, such as plant models, from M1. Proposed and not decided: as M8, a proxy FMU would let other FMI 3 importers, such as FMPy or fmusim, run an FMU on another machine through kirimasim-fmi.](docs/diagrams/series.svg)
 
 ## What it is for
 
@@ -34,7 +34,7 @@ It is not yet for simulation work on real models, and building a backend on the 
 
 ## Status
 
-The project is at milestone M0 of its [plan](docs/notes/plan.md), which sets up the repository with its tests and CI. What works now:
+Milestone M0 of the [plan](docs/notes/plan.md), which sets up the repository with its tests and CI, was completed on 2026-12-06; M1, loading FMU files, is next. What works now:
 
 - `FmuInstance` drives one FMU instance on a backend server through the project's own gRPC protocol, `fmi3_remote.proto`: life cycle, `DoStep` with early return, Float64, Int32 and Boolean variables, and state save and restore.
 - `MultiSimulation` steps several instances, in threads or one by one, with a coordinated rollback when one returns early.

@@ -4,7 +4,7 @@
 
 ## Purpose of the project
 
-kirimasim-fmi is an FMI 3 co-simulation master in Python: the importer of the kirimasim series, which runs the FMUs that kirimasim-ams M14–M16 make together with FMUs from other tools. It is at M0 of its [plan](docs/notes/plan.md): it drives FMU instances on a backend server through its own gRPC protocol and cannot load FMU files yet. The [README](README.md) gives the status.
+kirimasim-fmi is an FMI 3 co-simulation master in Python: the importer of the kirimasim series, which runs the FMUs that kirimasim-ams M14–M16 make together with FMUs from other tools. It has completed M0 of its [plan](docs/notes/plan.md): it drives FMU instances on a backend server through its own gRPC protocol and cannot load FMU files yet. The [README](README.md) gives the status.
 
 ## Layout
 

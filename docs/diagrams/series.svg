@@ -2,7 +2,7 @@
   <!-- Copyright (c) 2026 The kirimasim-fmi Authors -->
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
   <title id="title">The kirimasim series and where kirimasim-fmi stands in it</title>
-  <desc id="desc">The kirimasim series as of 2026-12-06. kirimasim is a SystemVerilog simulator and kirimaspice a SPICE circuit simulator, both in C++23. kirimasim-ams is a mixed-signal bridge between them: it connects to kirimasim through VPI and to kirimaspice through its C API, and its milestones M1 to M5 are complete. kirimasim-tests and kirimasim-uvm-tests are conformance tests of IEEE 1800-2023 SystemVerilog and of IEEE 1800.2-2020 UVM, and kirimasim-regress runs regressions from a verification plan; they test kirimasim or run on it. Planned: kirimasim-ams M14 to M16 are to package analog, digital and mixed-signal blocks as FMI 3 Co-Simulation FMUs, and kirimasim-fmi, this repository, at M0, is to run them from M5, together with FMUs of other tools such as plant models of a motor or a power supply, from M1. In M5 it is to compare the analog and digital FMUs coupled by it with the same design as one mixed-signal FMU. Proposed and not decided: as M8, a proxy FMU would let other FMI 3 importers, such as FMPy or fmusim, run an FMU on another machine through kirimasim-fmi; it is made only if the owner decides E11 for it.</desc>
+  <desc id="desc">The kirimasim series as of 2026-12-06. kirimasim is a SystemVerilog simulator and kirimaspice a SPICE circuit simulator, both in C++23. kirimasim-ams is a mixed-signal bridge between them: it connects to kirimasim through VPI and to kirimaspice through its C API, and its milestones M1 to M5 are complete. kirimasim-tests and kirimasim-uvm-tests are conformance tests of IEEE 1800-2023 SystemVerilog and of IEEE 1800.2-2020 UVM, and kirimasim-regress runs regressions from a verification plan; they test kirimasim or run on it. Planned: kirimasim-ams M14 to M16 are to package analog, digital and mixed-signal blocks as FMI 3 Co-Simulation FMUs, and kirimasim-fmi, this repository, which has completed M0, is to run them from M5, together with FMUs of other tools such as plant models of a motor or a power supply, from M1. In M5 it is to compare the analog and digital FMUs coupled by it with the same design as one mixed-signal FMU. Proposed and not decided: as M8, a proxy FMU would let other FMI 3 importers, such as FMPy or fmusim, run an FMU on another machine through kirimasim-fmi; it is made only if the owner decides E11 for it.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; fill: #243847; }
     .mono { font-family: ui-monospace, Menlo, Consolas, "Hiragino Sans", monospace; }
@@ -59,7 +59,7 @@
   <rect x="350" y="454" width="260" height="86" rx="8" fill="#eff6fa" stroke="#145c86" stroke-width="3"/>
   <text x="480" y="484" class="body strong mono" text-anchor="middle">kirimasim-fmi</text>
   <text x="480" y="508" class="label" text-anchor="middle">FMI 3 co-simulation master</text>
-  <text x="480" y="528" class="note" text-anchor="middle" style="fill: #145c86">this repository · at M0</text>
+  <text x="480" y="528" class="note" text-anchor="middle" style="fill: #145c86">this repository · M0 done</text>
   <rect x="676" y="454" width="260" height="86" rx="8" fill="#f6f7f8" stroke="#798b96" stroke-dasharray="6 5"/>
   <text x="806" y="482" class="label strong" text-anchor="middle">FMUs of other tools</text>
   <text x="806" y="504" class="note" text-anchor="middle">plant models, such as</text>

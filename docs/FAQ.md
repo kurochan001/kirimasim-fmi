@@ -12,7 +12,7 @@ Written on 2026-12-06 for milestone M0. The answers describe kirimasim-fmi as it
 
 ### What can kirimasim-fmi do now?
 
-It drives FMU instances that run on a backend server, through its own gRPC protocol: it steps them, one or several together, reads and writes Float64, Int32 and Boolean variables, and saves and restores their states, with a coordinated rollback when one returns early at an event. The only backend so far is the mock, which has a small built-in model. It is milestone M0 of the [plan](notes/plan.md).
+It drives FMU instances that run on a backend server, through its own gRPC protocol: it steps them, one or several together, reads and writes Float64, Int32 and Boolean variables, and saves and restores their states, with a coordinated rollback when one returns early at an event. The only backend so far is the mock, which has a small built-in model. Milestone M0 of the [plan](notes/plan.md) was completed on 2026-12-06.
 
 ### Can it load FMU files?
 

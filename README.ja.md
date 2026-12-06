@@ -12,7 +12,7 @@ Python で書いた FMI 3 の協調シミュレーションのマスターです
 
 FMI の両側で働くことを目指します。FMU を動かすインポーターとして働き、提案中の M8 が決まれば、ほかのインポーターから見た FMU の側にもなります。そのときほかのインポーターが読み込むのは kirimasim-fmi が作るプロキシ FMU で、その先で本物の FMU が別のマシンで動きます。kirimasim-fmi そのものが FMU になるわけではありません。
 
-![2026-12-06 時点の kirimasim シリーズ。SystemVerilog シミュレータの kirimasim と SPICE 回路シミュレータの kirimaspice を、ミックスドシグナルのブリッジ kirimasim-ams が VPI と kirimaspice の C API でつなぎ、M1〜M5 を終えている。kirimasim-tests と kirimasim-uvm-tests は kirimasim を IEEE 1800-2023 と IEEE 1800.2-2020 に照らしてテストし、kirimasim-regress は検証計画から回帰テストを実行する。予定：kirimasim-ams の M14〜M16 がアナログ・デジタル・ミックスドシグナルの FMI 3 の FMU を作り、M0 の段階にあるこのリポジトリ kirimasim-fmi が M5 からそれらを、M1 からプラントモデルなどほかのツールの FMU を動かす。提案中で未決定：M8 として、プロキシ FMU により、FMPy や fmusim などほかの FMI 3 のインポーターが kirimasim-fmi を通して別のマシンの FMU を動かせるようにする。](docs/diagrams/series.ja.svg)
+![2026-12-06 時点の kirimasim シリーズ。SystemVerilog シミュレータの kirimasim と SPICE 回路シミュレータの kirimaspice を、ミックスドシグナルのブリッジ kirimasim-ams が VPI と kirimaspice の C API でつなぎ、M1〜M5 を終えている。kirimasim-tests と kirimasim-uvm-tests は kirimasim を IEEE 1800-2023 と IEEE 1800.2-2020 に照らしてテストし、kirimasim-regress は検証計画から回帰テストを実行する。予定：kirimasim-ams の M14〜M16 がアナログ・デジタル・ミックスドシグナルの FMI 3 の FMU を作り、M0 を終えたこのリポジトリ kirimasim-fmi が M5 からそれらを、M1 からプラントモデルなどほかのツールの FMU を動かす。提案中で未決定：M8 として、プロキシ FMU により、FMPy や fmusim などほかの FMI 3 のインポーターが kirimasim-fmi を通して別のマシンの FMU を動かせるようにする。](docs/diagrams/series.ja.svg)
 
 ## 何に使えるか
 
@@ -34,7 +34,7 @@ M0 の今は FMU ファイルを読み込めず、動かせるのはモックの
 
 ## 今の段階
 
-[計画書](docs/notes/plan.ja.md)のマイルストーン M0 の段階です。M0 では、リポジトリを整え、テストと CI を入れます。今動くもの：
+[計画書](docs/notes/plan.ja.md)のマイルストーン M0 は 2026-12-06 に完了しました。M0 では、リポジトリを整え、テストと CI を入れました。次は FMU ファイルを読み込む M1 です。今動くもの：
 
 - `FmuInstance` は、独自の gRPC プロトコル `fmi3_remote.proto` で、バックエンドのサーバ上の FMU のインスタンス一つを動かします。ライフサイクル、早期リターン付きの `DoStep`、Float64・Int32・Boolean の変数、状態の保存と復元です。
 - `MultiSimulation` は複数のインスタンスを、スレッドで、または一つずつ進めます。どれかが早期リターンしたら、全体をそろえてロールバックします。

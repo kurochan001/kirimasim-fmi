@@ -70,7 +70,7 @@ What kirimasim-fmi adds over running FMUs in FMPy or fmusim, which run one FMU a
 | M6 | GUI and waveforms | GUI on PySide6 that runs a TOML system; VCD output for Surfer | M2 | M |
 | M7 | SSP | Read the system from an SSP 2.0.1 file | M2 | M |
 
-![M0, under way, leads to M1, loading FMUs, then M2, connections, M3, events, and M4, processes and remote FMUs. M6, GUI and waveforms, and M7, SSP, each need M2. M5, the FMUs of kirimasim-ams, needs M3 and kirimasim-ams M14–M16.](../diagrams/roadmap.svg)
+![M0, done, leads to M1, loading FMUs, then M2, connections, M3, events, and M4, processes and remote FMUs. M6, GUI and waveforms, and M7, SSP, each need M2. M5, the FMUs of kirimasim-ams, needs M3 and kirimasim-ams M14–M16.](../diagrams/roadmap.svg)
 
 ## Milestones in detail
 
@@ -189,7 +189,7 @@ Out of scope: Model Exchange, Scheduled Execution, clocks, arrays, FMI 2, and FM
 ## Next steps
 
 - [ ] The owner decides E1–E11 (recommendations above)
-- [ ] Carry out M0
+- [x] Carry out M0 (2026-12-06)
 - [x] The owner reviews the new repository and makes it public (2026-12-06)
 - [ ] Check whether FMPy's Container FMU runs FMI 3 components (E8)
 - [ ] After the repository is public, ask whether kirimasim-ams's extension plan should link to this plan

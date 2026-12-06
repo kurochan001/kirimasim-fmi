@@ -2,7 +2,7 @@
   <!-- Copyright (c) 2026 The kirimasim-fmi Authors -->
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
   <title id="title">The milestones of the plan and what each needs</title>
-  <desc id="desc">M0, the new repository, is under way. M1, loading FMUs through FMPy and release 0.1.0, needs M0. M2, connections from a TOML file with CSV results, needs M1. M3, events with Event Mode and rollback, needs M2. M4, processes and remote FMUs with the protocol in FMI 3.0.2 terms and TLS, needs M3. M5, running the FMUs of kirimasim-ams, with a PLL example, needs M3 and kirimasim-ams M14 to M16, another project's analog, digital and mixed-signal FMUs. M6, the GUI for TOML systems and VCD waveforms, and M7, SSP 2.0.1 files, each need M2. The figure summarizes the plan's roadmap table; where they differ, the plan holds.</desc>
+  <desc id="desc">M0, the new repository, is done. M1, loading FMUs through FMPy and release 0.1.0, needs M0. M2, connections from a TOML file with CSV results, needs M1. M3, events with Event Mode and rollback, needs M2. M4, processes and remote FMUs with the protocol in FMI 3.0.2 terms and TLS, needs M3. M5, running the FMUs of kirimasim-ams, with a PLL example, needs M3 and kirimasim-ams M14 to M16, another project's analog, digital and mixed-signal FMUs. M6, the GUI for TOML systems and VCD waveforms, and M7, SSP 2.0.1 files, each need M2. The figure summarizes the plan's roadmap table; where they differ, the plan holds.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; fill: #243847; }
     .mono { font-family: ui-monospace, Menlo, Consolas, "Hiragino Sans", monospace; }
@@ -33,7 +33,7 @@
   </g>
   <text x="108" y="54" class="body strong" text-anchor="middle">M0</text>
   <text x="108" y="82" class="label" text-anchor="middle">New repository</text>
-  <text x="108" y="104" class="note" text-anchor="middle" style="fill: #145c86">under way</text>
+  <text x="108" y="104" class="note" text-anchor="middle" style="fill: #145c86">done</text>
   <text x="294" y="54" class="body strong" text-anchor="middle">M1</text>
   <text x="294" y="82" class="label" text-anchor="middle">Loading FMUs</text>
   <text x="294" y="104" class="note" text-anchor="middle">FMPy · release 0.1.0</text>
@@ -61,10 +61,10 @@
   <rect x="24" y="190" width="28" height="18" rx="4" fill="#eff6fa" stroke="#145c86" stroke-width="2"/>
   <rect x="24" y="220" width="28" height="18" rx="4" fill="#ffffff" stroke="#a7bdc9"/>
   <rect x="24" y="250" width="28" height="18" rx="4" fill="#f6f7f8" stroke="#798b96" stroke-dasharray="4 3"/>
-  <text x="62" y="204" class="note">under way</text>
+  <text x="62" y="204" class="note">done</text>
   <text x="62" y="234" class="note">planned</text>
   <text x="62" y="264" class="note">another project</text>
   <path d="M16 400H944" stroke="#c6d1d4"/>
-  <text x="20" y="424" class="note">An arrow points from a milestone to one that needs it. M0 is under way; the others are planned.</text>
+  <text x="20" y="424" class="note">An arrow points from a milestone to one that needs it. M0 is done; the others are planned.</text>
   <text x="20" y="444" class="note">This figure summarizes the roadmap table of the plan; where they differ, the plan holds.</text>
 </svg>

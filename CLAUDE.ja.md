@@ -4,7 +4,7 @@
 
 ## プロジェクトの目的
 
-kirimasim-fmi は Python で書いた FMI 3 の協調シミュレーションのマスターです。kirimasim シリーズのインポーターで、kirimasim-ams M14〜M16 が作る FMU を、他のツールの FMU と組み合わせて動かします。[計画書](docs/notes/plan.ja.md)の M0 の段階で、独自の gRPC プロトコルでバックエンドのサーバ上の FMU のインスタンスを動かせますが、FMU ファイルはまだ読み込めません。状況は [README](README.ja.md) にあります。
+kirimasim-fmi は Python で書いた FMI 3 の協調シミュレーションのマスターです。kirimasim シリーズのインポーターで、kirimasim-ams M14〜M16 が作る FMU を、他のツールの FMU と組み合わせて動かします。[計画書](docs/notes/plan.ja.md)の M0 を終えた段階で、独自の gRPC プロトコルでバックエンドのサーバ上の FMU のインスタンスを動かせますが、FMU ファイルはまだ読み込めません。状況は [README](README.ja.md) にあります。
 
 ## 構成
 

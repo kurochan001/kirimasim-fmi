@@ -70,7 +70,7 @@ kirimasim-fmi がインポーターで、kirimasim-ams M14〜M16 が FMU を作�
 | M6 | GUI と波形 | TOML のシステムを動かす PySide6 の GUI、Surfer 向けの VCD 出力 | M2 | M |
 | M7 | SSP | SSP 2.0.1 ファイルからのシステムの読み込み | M2 | M |
 
-![進行中の M0 から、M1（FMU の読み込み）、M2（接続）、M3（イベント）、M4（プロセスとリモートの FMU）と続く。M6（GUI と波形）と M7（SSP）は、それぞれ M2 を前提とする。M5（kirimasim-ams の FMU）は、M3 と kirimasim-ams M14〜M16 を前提とする。](../diagrams/roadmap.ja.svg)
+![完了した M0 から、M1（FMU の読み込み）、M2（接続）、M3（イベント）、M4（プロセスとリモートの FMU）と続く。M6（GUI と波形）と M7（SSP）は、それぞれ M2 を前提とする。M5（kirimasim-ams の FMU）は、M3 と kirimasim-ams M14〜M16 を前提とする。](../diagrams/roadmap.ja.svg)
 
 ## マイルストーンの詳細
 
@@ -189,7 +189,7 @@ CI は、M0 のテストを毎プッシュで、Reference FMUs のケースを M
 ## 次の作業
 
 - [ ] オーナーが E1〜E11 を決める（おすすめは上のとおり）
-- [ ] M0 を行う
+- [x] M0 を行う（2026-12-06）
 - [x] オーナーが新しいリポジトリを確認して公開する（2026-12-06）
 - [ ] FMPy の Container FMU が FMI 3 の構成要素を動かせるか確かめる（E8）
 - [ ] リポジトリの公開後、kirimasim-ams の拡張計画からこの計画書へリンクするかを確認する
