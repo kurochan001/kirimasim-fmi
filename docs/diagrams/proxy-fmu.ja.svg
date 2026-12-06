@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" role="img" aria-labelledby="title desc" xml:lang="ja">
+  <!-- Copyright (c) 2026 The kirimasim-fmi Authors -->
+  <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+  <title id="title">プロキシ FMU：FMI 3 のどのインポーターも、別のマシンの kirimasim-fmi serve を通して FMU を動かす（提案中の M8）</title>
+  <desc id="desc">提案で、まだ作っていない。インポーターのマシンでは、FMPy や fmusim など FMI 3 のどのインポーターも model-proxy.fmu を読み込み、いつもどおりほかの FMU とつなぐ。プロキシは、本物の FMU の modelDescription.xml、プラットフォームごとの転送用バイナリ、サーバのアドレスと CA 証明書を持ち、モデルもトークンも持たない。fmi3DoStep や fmi3GetFloat64 などの FMI の呼び出しは、一つずつ TLS の上の gRPC の呼び出しとしてネットワークを越え、応答がステータス、値、ログのメッセージを持ち帰る。往復は段階 4 で減らす。トークンは FMU の外に置く。接続が切れたら fmi3Error になる。サーバのマシンでは、kirimasim-fmi serve model.fmu が起動時に指定された FMU だけを動かし、セッションごとにトークンと instantiationToken を確かめ、インスタンスごとにワーカープロセスを一つ起動する。ワーカーは本物の FMU を FMPy で読み込み、そのバイナリとリソースはサーバに残る。M4 のあとのマイルストーン M8 として、オーナーが E11 で作ると決めた場合だけ、ローカル、TLS を使ったネットワーク、Windows、往復の削減の 4 段階で行う。</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; fill: #243847; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, "Hiragino Sans", monospace; }
+    .title { font-size: 19px; font-weight: 650; }
+    .sub { font-size: 14px; fill: #52616c; }
+    .body { font-size: 16px; }
+    .note { font-size: 13px; fill: #52616c; }
+    .label { font-size: 14px; }
+    .strong { font-weight: 650; }
+  </style>
+  <defs><marker id="request" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#145c86"/></marker><marker id="response" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#137365"/></marker><marker id="call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#798b96"/></marker></defs>
+  <rect width="960" height="470" rx="8" fill="#ffffff"/>
+  <rect x="16" y="16" width="300" height="360" rx="8" fill="#eff6fa" stroke="#a7bdc9"/>
+  <rect x="336" y="16" width="288" height="360" rx="8" fill="#f6f7f8" stroke="#c0c8cd"/>
+  <rect x="644" y="16" width="300" height="360" rx="8" fill="#edf6f3" stroke="#abc9c0"/>
+  <text x="166" y="50" class="title" text-anchor="middle">インポーターのマシン</text>
+  <text x="166" y="74" class="sub" text-anchor="middle">FMI 3 のインポーターなら何でも</text>
+  <text x="480" y="50" class="title" text-anchor="middle">ネットワーク</text>
+  <text x="480" y="74" class="sub" text-anchor="middle">TLS の上の gRPC</text>
+  <text x="794" y="50" class="title" text-anchor="middle">サーバのマシン</text>
+  <text x="794" y="74" class="sub mono" text-anchor="middle">kirimasim-fmi serve model.fmu</text>
+  <path d="M30 90H302 M350 90H610 M658 90H930" stroke="#c6d1d4"/>
+  <rect x="36" y="106" width="260" height="76" rx="6" fill="#ffffff" stroke="#a7bdc9"/>
+  <text x="166" y="130" class="label strong" text-anchor="middle">FMI 3 のインポーター</text>
+  <text x="166" y="151" class="note" text-anchor="middle">FMPy、fmusim など</text>
+  <text x="166" y="169" class="note" text-anchor="middle">ほかの FMU といつもどおりつなぐ</text>
+  <path d="M80 182V214" stroke="#798b96" stroke-width="2" marker-end="url(#call)"/>
+  <text x="94" y="203" class="note mono">fmi3DoStep · fmi3Get… · …</text>
+  <rect x="36" y="220" width="260" height="136" rx="6" fill="#ffffff" stroke="#145c86" stroke-width="2"/>
+  <text x="166" y="244" class="label strong mono" text-anchor="middle">model-proxy.fmu</text>
+  <text x="166" y="268" class="note" text-anchor="middle">本物の FMU の modelDescription.xml</text>
+  <text x="166" y="288" class="note" text-anchor="middle">プラットフォームごとの転送用バイナリ</text>
+  <text x="166" y="308" class="note" text-anchor="middle">サーバのアドレスと CA 証明書</text>
+  <text x="166" y="338" class="label" text-anchor="middle" style="fill: #145c86">モデルもトークンも持たない</text>
+  <text x="480" y="116" class="note" text-anchor="middle">FMI の呼び出し一つにつき一回</text>
+  <text x="480" y="134" class="note" text-anchor="middle">段階 4 で往復を減らす</text>
+  <text x="480" y="164" class="note" text-anchor="middle">ループバック以外では TLS とトークン</text>
+  <text x="480" y="182" class="note" text-anchor="middle">トークンは FMU の外に置く</text>
+  <text x="480" y="252" class="label" text-anchor="middle" style="fill: #145c86">FMI の呼び出しと引数</text>
+  <path d="M296 262H660" fill="none" stroke="#145c86" stroke-width="3" marker-end="url(#request)"/>
+  <path d="M664 300H300" fill="none" stroke="#137365" stroke-width="3" marker-end="url(#response)"/>
+  <text x="480" y="322" class="label" text-anchor="middle" style="fill: #137365">ステータス、値、ログのメッセージ</text>
+  <text x="480" y="356" class="note" text-anchor="middle">接続が切れたら <tspan class="mono">fmi3Error</tspan> になる</text>
+  <text x="794" y="114" class="note" text-anchor="middle">起動時に指定された FMU だけを動かす</text>
+  <text x="794" y="140" class="note" text-anchor="middle">セッションごとにトークンと</text>
+  <text x="794" y="158" class="note" text-anchor="middle"><tspan class="mono">instantiationToken</tspan> を確かめる</text>
+  <text x="794" y="184" class="note" text-anchor="middle">インスタンスごとにワーカーを起動する</text>
+  <path d="M794 192V226" stroke="#798b96" stroke-width="2" marker-end="url(#call)"/>
+  <rect x="676" y="248" width="252" height="108" rx="6" fill="#ffffff" stroke="#abc9c0"/>
+  <rect x="670" y="242" width="252" height="108" rx="6" fill="#ffffff" stroke="#abc9c0"/>
+  <rect x="664" y="236" width="252" height="108" rx="6" fill="#ffffff" stroke="#abc9c0"/>
+  <text x="790" y="258" class="label strong" text-anchor="middle">ワーカープロセス</text>
+  <text x="790" y="278" class="note" text-anchor="middle">本物の FMU を FMPy で読み込む</text>
+  <rect x="680" y="290" width="220" height="46" rx="6" fill="#edf6f3" stroke="#137365"/>
+  <text x="790" y="309" class="label strong mono" text-anchor="middle">model.fmu</text>
+  <text x="790" y="327" class="note" text-anchor="middle">バイナリとリソースはここに残る</text>
+  <rect x="16" y="392" width="928" height="62" rx="8" fill="none" stroke="#798b96" stroke-dasharray="6 5"/>
+  <text x="32" y="418" class="label"><tspan class="strong">提案中で、まだ作っていない。</tspan>M4 のあとの M8 として、オーナーが E11 で作ると決めた場合だけ行う。</text>
+  <text x="32" y="440" class="label">段階：1 ローカル · 2 TLS を使ったネットワーク · 3 Windows · 4 往復の削減</text>
+</svg>

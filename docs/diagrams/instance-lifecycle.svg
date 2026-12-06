@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="620" viewBox="0 0 960 620" role="img" aria-labelledby="title desc" xml:lang="en">
+  <!-- Copyright (c) 2026 The kirimasim-fmi Authors -->
+  <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+  <title id="title">The calls of one FmuInstance, in the order the examples make them</title>
+  <desc id="desc">connect opens the gRPC channel. instantiate_co_simulation sends InstantiateCoSimulation, and the backend returns an instance_id; the instance is then Instantiated. setup_experiment sends SetupExperiment, an FMI 2 call removed in M4, and the setters may set start values. enter_initialization_mode puts the instance in Initialization Mode, and exit_initialization_mode in Step Mode. The first column gives the state after each call. In Step Mode, do_step, the getters and setters, and get_state and set_state repeat. terminate puts the instance in Terminated. free_instance sends FreeInstance and sets instance_id to None, and disconnect closes the channel. A with block connects on entry and frees and disconnects on exit. The mock accepts calls in any order; FMI 3.0.2 sets which calls each state allows.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; fill: #243847; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, "Hiragino Sans", monospace; }
+    .title { font-size: 19px; font-weight: 650; }
+    .sub { font-size: 14px; fill: #52616c; }
+    .body { font-size: 16px; }
+    .note { font-size: 13px; fill: #52616c; }
+    .label { font-size: 14px; }
+    .strong { font-weight: 650; }
+  </style>
+  <defs><marker id="again" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#137365"/></marker></defs>
+  <rect width="960" height="620" rx="8" fill="#ffffff"/>
+  <text x="86" y="40" class="label strong" text-anchor="middle">FMI state</text>
+  <text x="339" y="40" class="label strong" text-anchor="middle">FmuInstance method</text>
+  <text x="494" y="40" class="label strong">RPC</text>
+  <text x="716" y="40" class="label strong">What it does</text>
+  <path d="M16 50H944" stroke="#c6d1d4"/>
+  <rect x="16" y="96" width="140" height="118" rx="6" fill="#eff6fa" stroke="#a7bdc9"/>
+  <rect x="16" y="216" width="140" height="38" rx="6" fill="#f8f1e8" stroke="#d2bda5"/>
+  <rect x="16" y="256" width="140" height="158" rx="6" fill="#edf6f3" stroke="#abc9c0"/>
+  <rect x="16" y="416" width="140" height="38" rx="6" fill="#f6f7f8" stroke="#c0c8cd"/>
+  <text x="86" y="80" class="note" text-anchor="middle">no instance yet</text>
+  <text x="86" y="160" class="label" text-anchor="middle">Instantiated</text>
+  <text x="86" y="240" class="label" text-anchor="middle">Initialization Mode</text>
+  <text x="86" y="340" class="label" text-anchor="middle">Step Mode</text>
+  <text x="86" y="440" class="label" text-anchor="middle">Terminated</text>
+  <text x="86" y="500" class="note" text-anchor="middle">no instance</text>
+  <path d="M339 75V515" stroke="#c0c8cd" stroke-width="2"/>
+  <path d="M204 395H186V315H200" fill="none" stroke="#137365" stroke-width="2" marker-end="url(#again)"/>
+  <text x="176" y="355" class="note" text-anchor="middle" transform="rotate(-90 176 355)" style="fill: #137365">repeat</text>
+  <g fill="#ffffff" stroke="#a7bdc9">
+    <rect x="204" y="60" width="270" height="30" rx="6"/>
+    <rect x="204" y="100" width="270" height="30" rx="6"/>
+    <rect x="204" y="140" width="270" height="30" rx="6"/>
+    <rect x="204" y="180" width="270" height="30" rx="6"/>
+    <rect x="204" y="220" width="270" height="30" rx="6"/>
+    <rect x="204" y="260" width="270" height="30" rx="6"/>
+    <rect x="204" y="300" width="270" height="30" rx="6"/>
+    <rect x="204" y="340" width="270" height="30" rx="6"/>
+    <rect x="204" y="380" width="270" height="30" rx="6"/>
+    <rect x="204" y="420" width="270" height="30" rx="6"/>
+    <rect x="204" y="460" width="270" height="30" rx="6"/>
+    <rect x="204" y="500" width="270" height="30" rx="6"/>
+  </g>
+  <text class="label mono" text-anchor="middle" x="339" y="80">connect()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="120">instantiate_co_simulation()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="160">setup_experiment()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="200">set_*()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="240">enter_initialization_mode()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="280">exit_initialization_mode()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="320">do_step(t, h)</text>
+  <text class="label mono" text-anchor="middle" x="339" y="360">get_*(), set_*()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="400">get_state(), set_state()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="440">terminate()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="480">free_instance()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="520">disconnect()</text>
+  <text class="label mono" x="494" y="80">—</text>
+  <text class="label mono" x="494" y="120">InstantiateCoSimulation</text>
+  <text class="label mono" x="494" y="160">SetupExperiment</text>
+  <text class="label mono" x="494" y="200">Set*</text>
+  <text class="label mono" x="494" y="240">EnterInitializationMode</text>
+  <text class="label mono" x="494" y="280">ExitInitializationMode</text>
+  <text class="label mono" x="494" y="320">DoStep</text>
+  <text class="label mono" x="494" y="360">Get*, Set*</text>
+  <text class="label mono" x="494" y="400">GetState, SetState</text>
+  <text class="label mono" x="494" y="440">Terminate</text>
+  <text class="label mono" x="494" y="480">FreeInstance</text>
+  <text class="label mono" x="494" y="520">—</text>
+  <text class="note" x="716" y="80">opens the gRPC channel</text>
+  <text class="note" x="716" y="120">the backend returns an instance_id</text>
+  <text class="note" x="716" y="160">an FMI 2 call, removed in M4</text>
+  <text class="note" x="716" y="200">start values, if any</text>
+  <text class="note" x="716" y="240">starts initialization</text>
+  <text class="note" x="716" y="280">ends it; the instance can step</text>
+  <text class="note" x="716" y="320">to t + h, or to an event if allowed</text>
+  <text class="note" x="716" y="360">outputs and inputs between steps</text>
+  <text class="note" x="716" y="400">save and restore, for a rollback</text>
+  <text class="note" x="716" y="440">ends the run</text>
+  <text class="note" x="716" y="480">instance_id becomes None</text>
+  <text class="note" x="716" y="520">closes the channel</text>
+  <path d="M16 546H944" stroke="#c6d1d4"/>
+  <text x="20" y="570" class="note"><tspan class="mono">with FmuInstance(...) as fmu:</tspan> calls <tspan class="mono">connect()</tspan> on entry, and <tspan class="mono">free_instance()</tspan> and <tspan class="mono">disconnect()</tspan> on exit.</text>
+  <text x="20" y="590" class="note">The first column gives the FMI state after each call. This is the order the examples use.</text>
+  <text x="20" y="610" class="note">The mock accepts calls in any order; FMI 3.0.2 sets which calls each state allows.</text>
+</svg>

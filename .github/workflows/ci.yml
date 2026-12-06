@@ -1,0 +1,135 @@
+# Copyright (c) 2026 The kirimasim-fmi Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The tests against the mock backend, with the GUI extra, on the oldest
+  # Python the package supports and the newest stable one. The package is
+  # installed from a wheel built here, as a user would get it: the build
+  # generates the gRPC code, and the tests use the installed copy.
+  test:
+    name: test (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-26]
+        python: ["3.10", "3.15"]
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - name: Check out kirimasim-fmi
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python ${{ matrix.python }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+
+      # Qt's GUI library links libEGL.so.1, which the ubuntu-24.04 image
+      # does not have: without it, PySide6.QtWidgets cannot be imported.
+      - name: Install the system library Qt needs on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libegl1
+
+      - name: Build the wheel
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip wheel --no-deps --wheel-dir dist .
+          python - <<'EOF'
+          import pathlib, sys, zipfile
+          wheel = next(pathlib.Path("dist").glob("kirimasim_fmi-*.whl"))
+          names = set(zipfile.ZipFile(wheel).namelist())
+          needed = {"kirimasim_fmi/proto/fmi3_remote_pb2.py", "kirimasim_fmi/proto/fmi3_remote_pb2_grpc.py"}
+          missing = needed - names
+          print(f"{wheel.name}: {len(names)} files")
+          sys.exit(f"the wheel lacks {sorted(missing)}" if missing else 0)
+          EOF
+
+      - name: Install the wheel with the gui and test extras
+        run: |
+          wheel=$(ls dist/kirimasim_fmi-*.whl)
+          python -m pip install "${wheel}[gui,test]"
+          python -m pip list
+
+      - name: Run the tests
+        run: python -m pytest -ra
+
+  # ruff, pinned by version and hash in tools/ruff-requirements.txt.
+  lint:
+    name: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out kirimasim-fmi
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install ruff
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ruff"
+          "$RUNNER_TEMP/ruff/bin/pip" install --only-binary=:all: --require-hashes \
+            -r tools/ruff-requirements.txt
+          echo "$RUNNER_TEMP/ruff/bin" >> "$GITHUB_PATH"
+
+      - name: Check the check on a planted fault
+        run: |
+          ruff --version
+          if printf 'import os\n' | ruff check --stdin-filename planted.py -; then
+            echo "ruff accepted an unused import" >&2
+            exit 1
+          fi
+
+      - name: Run ruff
+        run: ruff check .
+
+  # The documents' links and anchors, and the line counts of their
+  # translations. Only Python's standard library is needed.
+  docs:
+    name: docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out kirimasim-fmi
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the checker on planted faults
+        run: python3 -I tools/check_docs.py --self-test
+
+      - name: Check the documents
+        run: python3 -I tools/check_docs.py
+
+  # What must not be in the repository: the names of the earlier simulators,
+  # e-mail addresses other than GitHub noreply ones in any commit, and
+  # generated code. It reads the whole history.
+  hygiene:
+    name: hygiene
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out kirimasim-fmi with its history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check the checker on planted faults
+        run: python3 -I tools/check_hygiene.py --self-test
+
+      - name: Check the repository
+        run: python3 -I tools/check_hygiene.py

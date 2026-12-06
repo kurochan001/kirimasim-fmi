@@ -1,0 +1,15 @@
+# Generated from proto/ by setup.py when the package is built
+/src/kirimasim_fmi/proto/*_pb2.py
+/src/kirimasim_fmi/proto/*_pb2_grpc.py
+/src/kirimasim_fmi/proto/*_pb2.pyi
+
+# Python
+__pycache__/
+*.py[cod]
+/build/
+/dist/
+*.egg-info/
+/.venv/
+/venv/
+.pytest_cache/
+.ruff_cache/

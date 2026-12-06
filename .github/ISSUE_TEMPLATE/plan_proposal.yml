@@ -1,0 +1,62 @@
+# Copyright (c) 2026 The kirimasim-fmi Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+name: "Plan proposal / 計画への提案"
+description: "Propose a change or addition to the kirimasim-fmi plan / kirimasim-fmi の計画書の変更・追加の提案"
+labels: ["plan-proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not post the output of commercial tools. / 商用ツールの出力は投稿しないでください。**
+
+        Keep the output, logs, diagnostics and results of commercial simulators and co-simulation tools out of the body,
+        comments, attachments, screenshots and linked resources, including anonymized excerpts, summaries and results run by others.
+        Explain expected behavior in your own words, with a section of the FMI 3.0.2 standard, an analytic solution or a run of FMPy or fmusim,
+        and with FMUs and files you made yourself or the Reference FMUs.
+        Do not reproduce text of standards, papers or manuals, others' code, or confidential information from your employer.
+
+        商用のシミュレータや協調シミュレーションのツールの出力・ログ・診断・結果を、本文・コメント・添付・画像・リンク先に含めないでください。
+        匿名化した抜粋・要約や、他の人が実行した結果も同じです。
+        期待する動作は、FMI 3.0.2 の節、解析解、FMPy か fmusim の実行と、自分で作った FMU とファイルか Reference FMUs で、自分の言葉で説明してください。
+        規格書・論文・マニュアルの本文、他人のコード、勤務先の機密情報も転載しないでください。
+
+        [Posting policy](https://github.com/kurochan001/kirimasim-fmi/blob/main/docs/FAQ.md#may-i-include-the-output-of-commercial-tools-in-an-issue) · [投稿方針](https://github.com/kurochan001/kirimasim-fmi/blob/main/docs/FAQ.ja.md#%E5%95%86%E7%94%A8%E3%83%84%E3%83%BC%E3%83%AB%E3%81%AE%E5%87%BA%E5%8A%9B%E3%82%92-issue-%E3%81%AB%E8%BC%89%E3%81%9B%E3%81%A6%E3%82%88%E3%81%84%E3%81%A7%E3%81%99%E3%81%8B)
+  - type: checkboxes
+    id: posting-policy
+    attributes:
+      label: "Before posting / 投稿前の確認"
+      options:
+        - label: "I have excluded the output of commercial tools and will keep it out of comments and attachments. / 商用ツールの出力を含めず、コメント・添付にも持ち込まないことを確認しました。"
+          required: true
+  - type: markdown
+    attributes:
+      value: |
+        kirimasim-fmi grows by its [plan](https://github.com/kurochan001/kirimasim-fmi/blob/main/docs/notes/plan.md):
+        milestones M0–M7, their completion criteria, risks and open decisions. If a proposal is
+        accepted, a maintainer updates the plan, and the implementation follows it.
+
+        kirimasim-fmi は[計画書](https://github.com/kurochan001/kirimasim-fmi/blob/main/docs/notes/plan.ja.md)（M0〜M7 のマイルストーン、完了の条件、リスク、未決事項）に沿って広げていきます。
+        受け入れた提案はメンテナーが計画書へ反映し、実装はそれに従います。
+  - type: input
+    id: part
+    attributes:
+      label: "Milestone, decision or section / マイルストーン・決めること・節"
+      description: "A milestone (M1, M2, …), a decision (E1, E2, …) or a section of the plan. Proposals in English or Japanese are welcome. / 計画書のマイルストーン（M1、M2、…）、決めること（E1、E2、…）、節を指定してください。英語・日本語のどちらの提案も歓迎します。"
+      placeholder: "M3, E5"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "Proposal / 提案"
+      description: "What should the plan say? / 計画書へ記載すべき変更・追加を説明してください。"
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: "Rationale and evidence / 理由と根拠"
+      description: "Your reading of FMI 3.0.2 or SSP in your own words with section numbers, an analytic solution, a run of FMPy or fmusim, or a use case. / FMI 3.0.2 や SSP の解釈（節番号付きで自分の言葉で）、解析解、FMPy か fmusim の実行、用途などで説明してください。"
+    validations:
+      required: true

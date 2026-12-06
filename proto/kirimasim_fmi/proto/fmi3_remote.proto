@@ -1,0 +1,292 @@
+// Copyright (c) 2026 The kirimasim-fmi Authors
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+syntax = "proto3";
+
+package fmi3remote;
+
+// FMI 3.0 の fmi3Status と 1:1 対応
+enum Fmi3Status {
+  FMI3_STATUS_OK      = 0;
+  FMI3_STATUS_WARNING = 1;
+  FMI3_STATUS_DISCARD = 2;
+  FMI3_STATUS_ERROR   = 3;
+  FMI3_STATUS_FATAL   = 4;
+}
+
+// 共通レスポンスのベース
+message BaseResponse {
+  Fmi3Status status      = 1;
+  string     status_msg  = 2; // 任意: ログやエラーの説明
+}
+
+// ----------------------
+// ライフサイクル関連
+// ----------------------
+
+message InstantiateCoSimulationRequest {
+  // FMI instanceName
+  string instance_name      = 1;
+
+  // FMI instantiationToken (GUID 等)。不要なら空文字で可。
+  string instantiation_token = 2;
+
+  // resource パス（必要なら）。不要なら空文字で可。
+  string resource_path       = 3;
+
+  bool visible               = 4;
+  bool logging_on            = 5;
+
+  // backend 固有オプション（ポート番号、モデル名など）を key-value で渡せるようにしておく
+  map<string, string> extra_options = 10;
+}
+
+message InstantiateCoSimulationResponse {
+  BaseResponse base      = 1;
+
+  // このインスタンスを一意に識別する ID
+  string instance_id     = 2;
+}
+
+message InstanceRequest {
+  string instance_id = 1;
+}
+
+// SetupExperiment
+message SetupExperimentRequest {
+  string instance_id      = 1;
+
+  bool   tolerance_defined = 2;
+  double tolerance         = 3;
+
+  double start_time        = 4;
+  bool   stop_time_defined = 5;
+  double stop_time         = 6;
+}
+
+message SetupExperimentResponse {
+  BaseResponse base = 1;
+}
+
+message EnterInitializationModeRequest {
+  string instance_id = 1;
+}
+
+message EnterInitializationModeResponse {
+  BaseResponse base = 1;
+}
+
+message ExitInitializationModeRequest {
+  string instance_id = 1;
+}
+
+message ExitInitializationModeResponse {
+  BaseResponse base = 1;
+}
+
+message TerminateRequest {
+  string instance_id = 1;
+}
+
+message TerminateResponse {
+  BaseResponse base = 1;
+}
+
+message ResetRequest {
+  string instance_id = 1;
+}
+
+message ResetResponse {
+  BaseResponse base = 1;
+}
+
+message FreeInstanceRequest {
+  string instance_id = 1;
+}
+
+message FreeInstanceResponse {
+  BaseResponse base = 1;
+}
+
+// ----------------------
+// 変数アクセス
+// ----------------------
+
+// Real(Float64)
+message SetRealRequest {
+  string instance_id          = 1;
+  repeated uint32 value_refs  = 2; // FMI valueReference
+  repeated double values      = 3; // 同じ長さであること
+}
+
+message SetRealResponse {
+  BaseResponse base = 1;
+}
+
+message GetRealRequest {
+  string instance_id          = 1;
+  repeated uint32 value_refs  = 2;
+}
+
+message GetRealResponse {
+  BaseResponse base  = 1;
+  repeated double values = 2; // value_refs と同じ順
+}
+
+// Int32
+message SetInt32Request {
+  string instance_id          = 1;
+  repeated uint32 value_refs  = 2;
+  repeated int32  values      = 3;
+}
+
+message SetInt32Response {
+  BaseResponse base = 1;
+}
+
+message GetInt32Request {
+  string instance_id          = 1;
+  repeated uint32 value_refs  = 2;
+}
+
+message GetInt32Response {
+  BaseResponse base  = 1;
+  repeated int32 values = 2;
+}
+
+// Boolean
+message SetBooleanRequest {
+  string instance_id          = 1;
+  repeated uint32 value_refs  = 2;
+  repeated bool   values      = 3;
+}
+
+message SetBooleanResponse {
+  BaseResponse base = 1;
+}
+
+message GetBooleanRequest {
+  string instance_id          = 1;
+  repeated uint32 value_refs  = 2;
+}
+
+message GetBooleanResponse {
+  BaseResponse base  = 1;
+  repeated bool values = 2;
+}
+
+// ----------------------
+// ステップ実行 fmi3DoStep
+// ----------------------
+
+message DoStepRequest {
+  string instance_id = 1;
+
+  // currentCommunicationPoint
+  double current_communication_point = 2;
+
+  // communicationStepSize
+  double communication_step_size     = 3;
+
+  // FMI の noSetFMUStatePriorTo... と対応
+  bool no_set_fmu_state_prior_to_current_point = 4;
+  bool no_set_fmu_state_prior_to_step          = 5;
+
+  // early return を許可するかどうか（FMI3 の Event/Intermediate Update 用）
+  bool early_return_allowed                     = 6;
+}
+
+message DoStepResponse {
+  BaseResponse base = 1;
+
+  // FMI3 の戻り値に対応
+  bool  event_encountered     = 2;
+  bool  terminate_simulation  = 3;
+  bool  early_return          = 4;
+  double last_successful_time = 5;
+}
+
+// ----------------------
+// FMU State (rollback用)
+// ----------------------
+
+// GetFMUState + SerializeFMUState 相当
+message GetStateRequest {
+  string instance_id = 1;
+}
+
+message GetStateResponse {
+  BaseResponse base = 1;
+
+  // シリアライズ済み FMU state
+  bytes serialized_state = 2;
+}
+
+// DeserializeFMUState + SetFMUState 相当
+message SetStateRequest {
+  string instance_id     = 1;
+  bytes  serialized_state = 2;
+}
+
+message SetStateResponse {
+  BaseResponse base = 1;
+}
+
+// ----------------------
+// サービス定義
+// ----------------------
+
+service Fmi3Remote {
+
+  // ライフサイクル
+  rpc InstantiateCoSimulation (InstantiateCoSimulationRequest)
+      returns (InstantiateCoSimulationResponse);
+
+  rpc SetupExperiment         (SetupExperimentRequest)
+      returns (SetupExperimentResponse);
+
+  rpc EnterInitializationMode (EnterInitializationModeRequest)
+      returns (EnterInitializationModeResponse);
+
+  rpc ExitInitializationMode  (ExitInitializationModeRequest)
+      returns (ExitInitializationModeResponse);
+
+  rpc Terminate               (TerminateRequest)
+      returns (TerminateResponse);
+
+  rpc Reset                   (ResetRequest)
+      returns (ResetResponse);
+
+  rpc FreeInstance            (FreeInstanceRequest)
+      returns (FreeInstanceResponse);
+
+  // ステップ実行
+  rpc DoStep                  (DoStepRequest)
+      returns (DoStepResponse);
+
+  // 変数アクセス
+  rpc SetReal                 (SetRealRequest)
+      returns (SetRealResponse);
+
+  rpc GetReal                 (GetRealRequest)
+      returns (GetRealResponse);
+
+  rpc SetInt32                (SetInt32Request)
+      returns (SetInt32Response);
+
+  rpc GetInt32                (GetInt32Request)
+      returns (GetInt32Response);
+
+  rpc SetBoolean              (SetBooleanRequest)
+      returns (SetBooleanResponse);
+
+  rpc GetBoolean              (GetBooleanRequest)
+      returns (GetBooleanResponse);
+
+  // FMU state
+  rpc GetState                (GetStateRequest)
+      returns (GetStateResponse);
+
+  rpc SetState                (SetStateRequest)
+      returns (SetStateResponse);
+}

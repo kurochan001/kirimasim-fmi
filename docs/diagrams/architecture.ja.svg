@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img" aria-labelledby="title desc" xml:lang="ja">
+  <!-- Copyright (c) 2026 The kirimasim-fmi Authors -->
+  <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+  <title id="title">M0 の kirimasim-fmi：Python のマスターとバックエンドのサーバ</title>
+  <desc id="desc">kirimasim_fmi パッケージは Python のプロセスで動き、サンプル、GUI、スクリプトから呼ばれる。呼ぶ側は FmuInstance を直接使うか、MultiSimulation を通して使う。MultiSimulation は複数の FmuInstance をスレッドで、または一つずつ進める。FmuInstance はそれぞれ自分の gRPC チャネルでバックエンドのサーバにつながる。リクエストは instance_id を指定し、レスポンスは base.status と値を返す。プロトコル fmi3_remote.proto は 16 個の RPC を持ち、TLS も認証もない。M0 のバックエンドはモック python -m kirimasim_fmi.mock で、既定では 127.0.0.1:50051 で待ち受け、インスタンスごとに小さなモデルを一つ持つ。予定：M1 で FMU ファイルを FMPy により Python のプロセスに読み込み、サーバを使わない。M4 で kirimasim-fmi serve により FMU ごとに別のプロセスで動かし、ネットワークでは TLS とトークンを使う。</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; fill: #243847; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, "Hiragino Sans", monospace; }
+    .title { font-size: 19px; font-weight: 650; }
+    .sub { font-size: 14px; fill: #52616c; }
+    .body { font-size: 16px; }
+    .note { font-size: 13px; fill: #52616c; }
+    .label { font-size: 14px; }
+    .strong { font-weight: 650; }
+  </style>
+  <defs><marker id="request" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#145c86"/></marker><marker id="response" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#137365"/></marker><marker id="call" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#798b96"/></marker></defs>
+  <rect width="960" height="440" rx="8" fill="#ffffff"/>
+  <rect x="16" y="16" width="300" height="330" rx="8" fill="#eff6fa" stroke="#a7bdc9"/>
+  <rect x="336" y="16" width="288" height="330" rx="8" fill="#f6f7f8" stroke="#c0c8cd"/>
+  <rect x="644" y="16" width="300" height="330" rx="8" fill="#edf6f3" stroke="#abc9c0"/>
+  <text x="166" y="50" class="title" text-anchor="middle">Python のプロセス</text>
+  <text x="166" y="74" class="sub mono" text-anchor="middle">kirimasim_fmi</text>
+  <text x="480" y="50" class="title" text-anchor="middle">gRPC</text>
+  <text x="480" y="74" class="sub mono" text-anchor="middle">fmi3_remote.proto</text>
+  <text x="794" y="50" class="title" text-anchor="middle">バックエンドのサーバ</text>
+  <text x="794" y="74" class="sub" text-anchor="middle">M0 ではモックのバックエンド</text>
+  <path d="M30 90H302 M350 90H610 M658 90H930" stroke="#c6d1d4"/>
+  <text x="166" y="114" class="note" text-anchor="middle">サンプル · kirimasim-fmi-gui · スクリプト</text>
+  <path d="M183 122V138" stroke="#798b96" stroke-width="2" marker-end="url(#call)"/>
+  <path d="M48 122V236" stroke="#798b96" stroke-width="2" marker-end="url(#call)"/>
+  <rect x="70" y="144" width="226" height="72" rx="6" fill="#ffffff" stroke="#a7bdc9"/>
+  <text x="183" y="168" class="label strong mono" text-anchor="middle">MultiSimulation</text>
+  <text x="183" y="188" class="note" text-anchor="middle">複数のインスタンスを、</text>
+  <text x="183" y="205" class="note" text-anchor="middle">スレッドで、または一つずつ進める</text>
+  <path d="M183 216V236" stroke="#798b96" stroke-width="2" marker-end="url(#call)"/>
+  <rect x="48" y="254" width="252" height="72" rx="6" fill="#ffffff" stroke="#a7bdc9"/>
+  <rect x="42" y="248" width="252" height="72" rx="6" fill="#ffffff" stroke="#a7bdc9"/>
+  <rect x="36" y="242" width="252" height="72" rx="6" fill="#ffffff" stroke="#a7bdc9"/>
+  <text x="162" y="266" class="label strong mono" text-anchor="middle">FmuInstance</text>
+  <text x="162" y="286" class="note" text-anchor="middle">インスタンスごとに一つ。</text>
+  <text x="162" y="303" class="note" text-anchor="middle">それぞれが自分の gRPC チャネルを持つ</text>
+  <text x="480" y="116" class="note" text-anchor="middle">サービス Fmi3Remote：RPC は 16 個。</text>
+  <text x="480" y="134" class="note" text-anchor="middle">FMI の関数一つに RPC 一つが対応する</text>
+  <text x="480" y="164" class="note" text-anchor="middle">安全でないチャネル：</text>
+  <text x="480" y="182" class="note" text-anchor="middle">TLS も認証もない</text>
+  <text x="480" y="252" class="label" text-anchor="middle" style="fill: #145c86">リクエスト（instance_id を指定）</text>
+  <path d="M300 262H656" fill="none" stroke="#145c86" stroke-width="3" marker-end="url(#request)"/>
+  <path d="M660 296H304" fill="none" stroke="#137365" stroke-width="3" marker-end="url(#response)"/>
+  <text x="480" y="318" class="label" text-anchor="middle" style="fill: #137365">レスポンス：base.status と値</text>
+  <text x="794" y="114" class="note mono" text-anchor="middle">python -m kirimasim_fmi.mock</text>
+  <text x="794" y="134" class="note" text-anchor="middle">既定では 127.0.0.1:50051 で待ち受ける</text>
+  <text x="794" y="164" class="note" text-anchor="middle">インスタンスはいくつでも持てる。</text>
+  <text x="794" y="182" class="note" text-anchor="middle">リクエストはどれか一つを指定する</text>
+  <rect x="676" y="248" width="252" height="80" rx="6" fill="#ffffff" stroke="#abc9c0"/>
+  <rect x="670" y="242" width="252" height="80" rx="6" fill="#ffffff" stroke="#abc9c0"/>
+  <rect x="664" y="236" width="252" height="80" rx="6" fill="#ffffff" stroke="#abc9c0"/>
+  <text x="790" y="258" class="label strong" text-anchor="middle">instance_id ごとにモデルが一つ</text>
+  <text x="790" y="280" class="note mono" text-anchor="middle">vr 0: t · vr 1: t²</text>
+  <text x="790" y="300" class="note mono" text-anchor="middle">vr 10: ステップ数 · vr 20: t &gt; 0</text>
+  <rect x="16" y="362" width="928" height="62" rx="8" fill="none" stroke="#798b96" stroke-dasharray="6 5"/>
+  <text x="32" y="388" class="label"><tspan class="strong">予定（M0 にはない）。</tspan>M1 で、FMU ファイルを FMPy により Python のプロセスに読み込む。サーバは使わない。</text>
+  <text x="32" y="410" class="label">M4 で、<tspan class="mono">kirimasim-fmi serve</tspan> により FMU ごとに別のプロセスで動かす。ネットワークでは TLS とトークンを使う。</text>
+</svg>

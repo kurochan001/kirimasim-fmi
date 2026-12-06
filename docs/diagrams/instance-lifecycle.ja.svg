@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="620" viewBox="0 0 960 620" role="img" aria-labelledby="title desc" xml:lang="ja">
+  <!-- Copyright (c) 2026 The kirimasim-fmi Authors -->
+  <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+  <title id="title">FmuInstance 一つの呼び出し。サンプルが呼ぶ順</title>
+  <desc id="desc">connect は gRPC チャネルを開く。instantiate_co_simulation は InstantiateCoSimulation を送り、バックエンドが instance_id を返す。インスタンスは Instantiated になる。setup_experiment は SetupExperiment を送る。これは FMI 2 の呼び出しで、M4 でなくす。設定のメソッドで開始値を設定できる。enter_initialization_mode でインスタンスは Initialization Mode に、exit_initialization_mode で Step Mode になる。左の列は各呼び出しのあとの状態。Step Mode では、do_step、値の取得と設定、get_state と set_state をくり返す。terminate でインスタンスは Terminated になる。free_instance は FreeInstance を送って instance_id を None にし、disconnect はチャネルを閉じる。with ブロックは、入るときに接続し、出るときに解放して切断する。モックは呼び出しの順を問わない。どの状態でどの呼び出しができるかは FMI 3.0.2 が定める。</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; fill: #243847; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, "Hiragino Sans", monospace; }
+    .title { font-size: 19px; font-weight: 650; }
+    .sub { font-size: 14px; fill: #52616c; }
+    .body { font-size: 16px; }
+    .note { font-size: 13px; fill: #52616c; }
+    .label { font-size: 14px; }
+    .strong { font-weight: 650; }
+  </style>
+  <defs><marker id="again" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#137365"/></marker></defs>
+  <rect width="960" height="620" rx="8" fill="#ffffff"/>
+  <text x="86" y="40" class="label strong" text-anchor="middle">FMI の状態</text>
+  <text x="339" y="40" class="label strong" text-anchor="middle">FmuInstance のメソッド</text>
+  <text x="494" y="40" class="label strong">RPC</text>
+  <text x="716" y="40" class="label strong">動作</text>
+  <path d="M16 50H944" stroke="#c6d1d4"/>
+  <rect x="16" y="96" width="140" height="118" rx="6" fill="#eff6fa" stroke="#a7bdc9"/>
+  <rect x="16" y="216" width="140" height="38" rx="6" fill="#f8f1e8" stroke="#d2bda5"/>
+  <rect x="16" y="256" width="140" height="158" rx="6" fill="#edf6f3" stroke="#abc9c0"/>
+  <rect x="16" y="416" width="140" height="38" rx="6" fill="#f6f7f8" stroke="#c0c8cd"/>
+  <text x="86" y="80" class="note" text-anchor="middle">インスタンスはまだない</text>
+  <text x="86" y="160" class="label" text-anchor="middle">Instantiated</text>
+  <text x="86" y="240" class="label" text-anchor="middle">Initialization Mode</text>
+  <text x="86" y="340" class="label" text-anchor="middle">Step Mode</text>
+  <text x="86" y="440" class="label" text-anchor="middle">Terminated</text>
+  <text x="86" y="500" class="note" text-anchor="middle">インスタンスはない</text>
+  <path d="M339 75V515" stroke="#c0c8cd" stroke-width="2"/>
+  <path d="M204 395H186V315H200" fill="none" stroke="#137365" stroke-width="2" marker-end="url(#again)"/>
+  <text x="176" y="355" class="note" text-anchor="middle" transform="rotate(-90 176 355)" style="fill: #137365">くり返す</text>
+  <g fill="#ffffff" stroke="#a7bdc9">
+    <rect x="204" y="60" width="270" height="30" rx="6"/>
+    <rect x="204" y="100" width="270" height="30" rx="6"/>
+    <rect x="204" y="140" width="270" height="30" rx="6"/>
+    <rect x="204" y="180" width="270" height="30" rx="6"/>
+    <rect x="204" y="220" width="270" height="30" rx="6"/>
+    <rect x="204" y="260" width="270" height="30" rx="6"/>
+    <rect x="204" y="300" width="270" height="30" rx="6"/>
+    <rect x="204" y="340" width="270" height="30" rx="6"/>
+    <rect x="204" y="380" width="270" height="30" rx="6"/>
+    <rect x="204" y="420" width="270" height="30" rx="6"/>
+    <rect x="204" y="460" width="270" height="30" rx="6"/>
+    <rect x="204" y="500" width="270" height="30" rx="6"/>
+  </g>
+  <text class="label mono" text-anchor="middle" x="339" y="80">connect()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="120">instantiate_co_simulation()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="160">setup_experiment()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="200">set_*()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="240">enter_initialization_mode()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="280">exit_initialization_mode()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="320">do_step(t, h)</text>
+  <text class="label mono" text-anchor="middle" x="339" y="360">get_*(), set_*()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="400">get_state(), set_state()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="440">terminate()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="480">free_instance()</text>
+  <text class="label mono" text-anchor="middle" x="339" y="520">disconnect()</text>
+  <text class="label mono" x="494" y="80">—</text>
+  <text class="label mono" x="494" y="120">InstantiateCoSimulation</text>
+  <text class="label mono" x="494" y="160">SetupExperiment</text>
+  <text class="label mono" x="494" y="200">Set*</text>
+  <text class="label mono" x="494" y="240">EnterInitializationMode</text>
+  <text class="label mono" x="494" y="280">ExitInitializationMode</text>
+  <text class="label mono" x="494" y="320">DoStep</text>
+  <text class="label mono" x="494" y="360">Get*, Set*</text>
+  <text class="label mono" x="494" y="400">GetState, SetState</text>
+  <text class="label mono" x="494" y="440">Terminate</text>
+  <text class="label mono" x="494" y="480">FreeInstance</text>
+  <text class="label mono" x="494" y="520">—</text>
+  <text class="note" x="716" y="80">gRPC チャネルを開く</text>
+  <text class="note" x="716" y="120">バックエンドが instance_id を返す</text>
+  <text class="note" x="716" y="160">FMI 2 の呼び出し。M4 でなくす</text>
+  <text class="note" x="716" y="200">開始値があれば設定する</text>
+  <text class="note" x="716" y="240">初期化を始める</text>
+  <text class="note" x="716" y="280">初期化を終え、ステップできる</text>
+  <text class="note" x="716" y="320">t + h まで。許せばイベントまで</text>
+  <text class="note" x="716" y="360">ステップの間の出力と入力</text>
+  <text class="note" x="716" y="400">ロールバックのための保存と復元</text>
+  <text class="note" x="716" y="440">実行を終える</text>
+  <text class="note" x="716" y="480">instance_id が None になる</text>
+  <text class="note" x="716" y="520">チャネルを閉じる</text>
+  <path d="M16 546H944" stroke="#c6d1d4"/>
+  <text x="20" y="570" class="note"><tspan class="mono">with FmuInstance(...) as fmu:</tspan> は、入るときに <tspan class="mono">connect()</tspan> を、出るときに <tspan class="mono">free_instance()</tspan> と <tspan class="mono">disconnect()</tspan> を呼ぶ。</text>
+  <text x="20" y="590" class="note">左の列は、各呼び出しのあとの FMI の状態。サンプルが呼ぶ順に並べた。</text>
+  <text x="20" y="610" class="note">モックは呼び出しの順を問わない。どの状態でどの呼び出しができるかは FMI 3.0.2 が定める。</text>
+</svg>

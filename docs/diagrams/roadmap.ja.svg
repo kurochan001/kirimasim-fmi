@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title desc" xml:lang="ja">
+  <!-- Copyright (c) 2026 The kirimasim-fmi Authors -->
+  <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+  <title id="title">計画書のマイルストーンと、それぞれの前提</title>
+  <desc id="desc">M0（新しいリポジトリ）が進行中。M1（FMPy による FMU の読み込みとリリース 0.1.0）は M0 を前提とする。M2（TOML ファイルによる接続と CSV の結果）は M1 を、M3（Event Mode とロールバックによるイベント）は M2 を、M4（FMI 3.0.2 の用語に直したプロトコルと TLS による、プロセスとリモートの FMU）は M3 を前提とする。M5（kirimasim-ams の FMU の実行と PLL の例）は、M3 と、別のプロジェクトである kirimasim-ams の M14〜M16 のアナログ・デジタル・混在信号の FMU を前提とする。M6（TOML のシステムを動かす GUI と VCD の波形）と M7（SSP 2.0.1 ファイル）は、それぞれ M2 を前提とする。この図は計画書のロードマップの表をまとめたもので、食い違うときは計画書に従う。</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; fill: #243847; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, "Hiragino Sans", monospace; }
+    .title { font-size: 19px; font-weight: 650; }
+    .sub { font-size: 14px; fill: #52616c; }
+    .body { font-size: 16px; }
+    .note { font-size: 13px; fill: #52616c; }
+    .label { font-size: 14px; }
+    .strong { font-weight: 650; }
+  </style>
+  <defs><marker id="needs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#798b96"/></marker></defs>
+  <rect width="960" height="460" rx="8" fill="#ffffff"/>
+  <rect x="24" y="24" width="168" height="100" rx="8" fill="#eff6fa" stroke="#145c86" stroke-width="2"/>
+  <g fill="#ffffff" stroke="#a7bdc9">
+    <rect x="210" y="24" width="168" height="100" rx="8"/>
+    <rect x="396" y="24" width="168" height="100" rx="8"/>
+    <rect x="582" y="24" width="168" height="100" rx="8"/>
+    <rect x="768" y="24" width="168" height="100" rx="8"/>
+    <rect x="300" y="178" width="168" height="100" rx="8"/>
+    <rect x="492" y="178" width="168" height="100" rx="8"/>
+    <rect x="680" y="178" width="168" height="100" rx="8"/>
+  </g>
+  <rect x="680" y="318" width="256" height="64" rx="8" fill="#f6f7f8" stroke="#798b96" stroke-dasharray="6 5"/>
+  <g fill="none" stroke="#798b96" stroke-width="2" marker-end="url(#needs)">
+    <path d="M192 74H206"/><path d="M378 74H392"/><path d="M564 74H578"/><path d="M750 74H764"/>
+    <path d="M480 124V150H384V174"/><path d="M480 124V150H576V174"/><path d="M666 124V160H764V174"/>
+    <path d="M764 318V282"/>
+  </g>
+  <text x="108" y="54" class="body strong" text-anchor="middle">M0</text>
+  <text x="108" y="82" class="label" text-anchor="middle">新しいリポジトリ</text>
+  <text x="108" y="104" class="note" text-anchor="middle" style="fill: #145c86">進行中</text>
+  <text x="294" y="54" class="body strong" text-anchor="middle">M1</text>
+  <text x="294" y="82" class="label" text-anchor="middle">FMU の読み込み</text>
+  <text x="294" y="104" class="note" text-anchor="middle">FMPy · リリース 0.1.0</text>
+  <text x="480" y="54" class="body strong" text-anchor="middle">M2</text>
+  <text x="480" y="82" class="label" text-anchor="middle">接続</text>
+  <text x="480" y="104" class="note" text-anchor="middle">TOML · CSV</text>
+  <text x="666" y="54" class="body strong" text-anchor="middle">M3</text>
+  <text x="666" y="82" class="label" text-anchor="middle">イベント</text>
+  <text x="666" y="104" class="note" text-anchor="middle">Event Mode · ロールバック</text>
+  <text x="852" y="50" class="body strong" text-anchor="middle">M4</text>
+  <text x="852" y="74" class="label" text-anchor="middle">プロセスと</text>
+  <text x="852" y="92" class="label" text-anchor="middle">リモートの FMU</text>
+  <text x="852" y="112" class="note" text-anchor="middle">プロトコルの刷新 · TLS</text>
+  <text x="384" y="208" class="body strong" text-anchor="middle">M6</text>
+  <text x="384" y="236" class="label" text-anchor="middle">GUI と波形</text>
+  <text x="384" y="258" class="note" text-anchor="middle">TOML のシステム · VCD</text>
+  <text x="576" y="208" class="body strong" text-anchor="middle">M7</text>
+  <text x="576" y="236" class="label" text-anchor="middle">SSP</text>
+  <text x="576" y="258" class="note" text-anchor="middle">SSP 2.0.1 ファイル</text>
+  <text x="764" y="208" class="body strong" text-anchor="middle">M5</text>
+  <text x="764" y="236" class="label" text-anchor="middle">kirimasim-ams の FMU</text>
+  <text x="764" y="258" class="note" text-anchor="middle">PLL の例</text>
+  <text x="808" y="344" class="label strong" text-anchor="middle">kirimasim-ams M14〜M16</text>
+  <text x="808" y="366" class="note" text-anchor="middle">アナログ・デジタル・混在信号の FMU</text>
+  <rect x="24" y="190" width="28" height="18" rx="4" fill="#eff6fa" stroke="#145c86" stroke-width="2"/>
+  <rect x="24" y="220" width="28" height="18" rx="4" fill="#ffffff" stroke="#a7bdc9"/>
+  <rect x="24" y="250" width="28" height="18" rx="4" fill="#f6f7f8" stroke="#798b96" stroke-dasharray="4 3"/>
+  <text x="62" y="204" class="note">進行中</text>
+  <text x="62" y="234" class="note">予定</text>
+  <text x="62" y="264" class="note">別のプロジェクト</text>
+  <path d="M16 400H944" stroke="#c6d1d4"/>
+  <text x="20" y="424" class="note">矢印は、マイルストーンから、それを前提とするマイルストーンに向かう。M0 が進行中で、ほかは予定。</text>
+  <text x="20" y="444" class="note">この図は計画書のロードマップの表をまとめたもの。食い違うときは計画書に従う。</text>
+</svg>

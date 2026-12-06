@@ -1,0 +1,805 @@
+# Copyright (c) 2026 The kirimasim-fmi Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+"""
+FMI 3.0 Co-Simulation GUI Application
+
+PySide6-based graphical interface for FMI simulation with real-time plotting.
+Modern dark theme with gradient effects and smooth animations.
+"""
+
+import os
+import sys
+from collections import deque
+
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.figure import Figure
+from PySide6.QtCore import Qt, QThread, QTime, QTimer, Signal
+from PySide6.QtGui import QFont, QTextCursor
+from PySide6.QtWidgets import (
+    QApplication,
+    QDoubleSpinBox,
+    QGridLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QProgressBar,
+    QPushButton,
+    QSplitter,
+    QStatusBar,
+    QTableWidget,
+    QTableWidgetItem,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
+
+from kirimasim_fmi import FmuInstance
+
+# Calm Dark Theme Stylesheet (VS Code inspired)
+DARK_THEME_STYLE = """
+QMainWindow {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                stop:0 #1e1e1e, stop:0.5 #252526, stop:1 #2d2d30);
+}
+
+QWidget {
+    background-color: transparent;
+    color: #cccccc;
+    font-family: "Segoe UI", "Roboto", "Ubuntu", sans-serif;
+    font-size: 10pt;
+}
+
+QGroupBox {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 rgba(45, 45, 48, 200),
+                                stop:1 rgba(37, 37, 38, 200));
+    border: 1px solid rgba(80, 80, 80, 150);
+    border-radius: 8px;
+    margin-top: 12px;
+    padding: 15px;
+    font-weight: bold;
+    color: #9cdcfe;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    padding: 5px 15px;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 #3794ff, stop:1 #0e639c);
+    border-radius: 6px;
+    color: white;
+    font-size: 11pt;
+}
+
+QPushButton {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #4a5568, stop:1 #2d3748);
+    color: #e0e0e0;
+    border: 1px solid #4a5568;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-weight: 500;
+    font-size: 10pt;
+    min-height: 30px;
+}
+
+QPushButton:hover {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #5a6578, stop:1 #3d4758);
+    border: 1px solid #5a6578;
+}
+
+QPushButton:pressed {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #3a4558, stop:1 #2d3748);
+}
+
+QPushButton:disabled {
+    background: #3a3a3a;
+    color: #6a6a6a;
+    border: 1px solid #4a4a4a;
+}
+
+QPushButton#startButton {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #48bb78, stop:1 #38a169);
+    border: 1px solid #48bb78;
+}
+
+QPushButton#startButton:hover {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #58cb88, stop:1 #48b179);
+    border: 1px solid #58cb88;
+}
+
+QPushButton#stopButton {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #e53e3e, stop:1 #c53030);
+    border: 1px solid #e53e3e;
+}
+
+QPushButton#stopButton:hover {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #f54e4e, stop:1 #d54040);
+    border: 1px solid #f54e4e;
+}
+
+QPushButton#clearButton {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #3182ce, stop:1 #2c5282);
+    border: 1px solid #3182ce;
+}
+
+QLineEdit, QDoubleSpinBox, QSpinBox {
+    background-color: #2d2d30;
+    border: 1px solid #4a4a4a;
+    border-radius: 4px;
+    padding: 6px;
+    color: #cccccc;
+    selection-background-color: #264f78;
+}
+
+QLineEdit:focus, QDoubleSpinBox:focus, QSpinBox:focus {
+    border: 1px solid #007acc;
+    background-color: #3a3a3a;
+}
+
+QTextEdit {
+    background-color: #1e1e1e;
+    border: 1px solid #4a4a4a;
+    border-radius: 6px;
+    padding: 8px;
+    color: #cccccc;
+    selection-background-color: #264f78;
+}
+
+QTableWidget {
+    background-color: #252526;
+    border: 1px solid #4a4a4a;
+    border-radius: 6px;
+    gridline-color: #3a3a3a;
+    color: #cccccc;
+}
+
+QTableWidget::item {
+    padding: 6px;
+    border-bottom: 1px solid #3a3a3a;
+}
+
+QTableWidget::item:selected {
+    background-color: #264f78;
+}
+
+QHeaderView::section {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #3a3a3a, stop:1 #2d2d30);
+    color: #9cdcfe;
+    padding: 6px;
+    border: none;
+    border-right: 1px solid #4a4a4a;
+    border-bottom: 1px solid #4a4a4a;
+    font-weight: bold;
+}
+
+QLabel {
+    color: #aaaaaa;
+    font-size: 9pt;
+}
+
+QProgressBar {
+    border: 1px solid #4a4a4a;
+    border-radius: 6px;
+    background-color: #2d2d30;
+    text-align: center;
+    color: white;
+    font-weight: 500;
+}
+
+QProgressBar::chunk {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 #007acc, stop:1 #0e639c);
+    border-radius: 4px;
+}
+
+QStatusBar {
+    background: #252526;
+    color: #9cdcfe;
+    border-top: 1px solid #4a4a4a;
+}
+
+QSplitter::handle {
+    background: #4a4a4a;
+}
+
+QSplitter::handle:hover {
+    background: #5a5a5a;
+}
+"""
+
+
+class SimulationThread(QThread):
+    """Background thread for running FMI simulation"""
+
+    # Signals
+    log_signal = Signal(str, str)  # (level, message)
+    progress_signal = Signal(float, dict)  # (time, variables)
+    progress_percent_signal = Signal(int)  # progress percentage
+    finished_signal = Signal(bool, str)  # (success, message)
+
+    def __init__(self, config: dict):
+        super().__init__()
+        self.config = config
+        self.running = True
+
+    def run(self):
+        """Execute simulation in background thread"""
+        try:
+            self.log_signal.emit("INFO", "🚀 シミュレーション開始...")
+
+            # Create FMU instance
+            fmu = FmuInstance(
+                server_address=self.config['server_address'],
+                instance_name=self.config['instance_name'],
+                logging_on=False
+            )
+
+            # Connect
+            self.log_signal.emit("INFO", f"🔗 接続中: {self.config['server_address']}")
+            fmu.connect()
+            self.log_signal.emit("INFO", "✅ 接続成功")
+
+            # Initialize
+            fmu.instantiate_co_simulation()
+            fmu.setup_experiment(
+                start_time=self.config['start_time'],
+                stop_time=self.config['stop_time'],
+                tolerance=self.config['tolerance']
+            )
+
+            # Set initial values if provided
+            if self.config.get('initial_real'):
+                for vr, val in self.config['initial_real'].items():
+                    fmu.set_real([vr], [val])
+
+            fmu.enter_initialization_mode()
+            fmu.exit_initialization_mode()
+
+            self.log_signal.emit("INFO", "⚙️ 初期化完了")
+
+            # Simulation loop
+            current_time = self.config['start_time']
+            stop_time = self.config['stop_time']
+            step_size = self.config['step_size']
+
+            step_count = 0
+            total_steps = int((stop_time - current_time) / step_size)
+
+            while current_time < stop_time and self.running:
+                # Execute step
+                status, event, terminate, early_ret, last_time = fmu.do_step(
+                    current_time=current_time,
+                    step_size=step_size,
+                    early_return_allowed=False
+                )
+
+                current_time += step_size
+                step_count += 1
+
+                # Update progress percentage
+                progress_pct = int((step_count / total_steps) * 100)
+                self.progress_percent_signal.emit(progress_pct)
+
+                # Get variables for monitoring
+                variables = {}
+                try:
+                    # Get Real variables
+                    real_vrs = self.config.get('monitor_real', [0, 1])
+                    real_vals = fmu.get_real(real_vrs)
+                    for vr, val in zip(real_vrs, real_vals):
+                        variables[f'Real[{vr}]'] = val
+
+                    # Get Int32 variables
+                    int_vrs = self.config.get('monitor_int32', [10])
+                    int_vals = fmu.get_int32(int_vrs)
+                    for vr, val in zip(int_vrs, int_vals):
+                        variables[f'Int32[{vr}]'] = val
+
+                    # Get Boolean variables
+                    bool_vrs = self.config.get('monitor_boolean', [20])
+                    bool_vals = fmu.get_boolean(bool_vrs)
+                    for vr, val in zip(bool_vrs, bool_vals):
+                        variables[f'Boolean[{vr}]'] = val
+
+                except Exception:
+                    pass  # Variables might not exist
+
+                # Emit progress
+                self.progress_signal.emit(current_time, variables)
+
+                # Log every N steps
+                if step_count % 10 == 0:
+                    self.log_signal.emit("DEBUG",
+                        f"📊 Step {step_count}/{total_steps}: t={current_time:.3f}")
+
+                # The step that asks to terminate was made: it is shown above.
+                if terminate:
+                    self.log_signal.emit("INFO", "🛑 シミュレーション終了要求")
+                    break
+
+            # Cleanup
+            fmu.terminate()
+            fmu.free_instance()
+            fmu.disconnect()
+
+            if self.running:
+                self.finished_signal.emit(True,
+                    f"✨ シミュレーション完了 ({step_count} steps)")
+            else:
+                self.finished_signal.emit(False, "⏸️ シミュレーション中断")
+
+        except Exception as e:
+            self.log_signal.emit("ERROR", f"❌ エラー: {str(e)}")
+            self.finished_signal.emit(False, f"❌ エラー: {str(e)}")
+
+    def stop(self):
+        """Stop simulation"""
+        self.running = False
+
+
+class PlotWidget(QWidget):
+    """Real-time plotting widget using matplotlib with dark theme"""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+        # Set matplotlib dark theme
+        plt.style.use('dark_background')
+
+        # Create matplotlib figure with dark background
+        self.figure = Figure(figsize=(8, 6), facecolor='#1a1a2e')
+        self.canvas = FigureCanvas(self.figure)
+        self.canvas.setStyleSheet("background-color: transparent;")
+
+        # Layout
+        layout = QVBoxLayout()
+        layout.addWidget(self.canvas)
+        layout.setContentsMargins(0, 0, 0, 0)
+        self.setLayout(layout)
+
+        # Data storage
+        self.max_points = 1000
+        self.time_data = deque(maxlen=self.max_points)
+        self.var_data = {}  # {var_name: deque}
+
+        # Create subplots with dark theme
+        self.ax1 = self.figure.add_subplot(211, facecolor='#16213e')
+        self.ax2 = self.figure.add_subplot(212, facecolor='#16213e')
+
+        self._setup_axes(self.ax1, 'Real Variables', '#667eea')
+        self._setup_axes(self.ax2, 'Other Variables', '#764ba2')
+
+        self.figure.tight_layout(pad=2.0)
+        self.canvas.draw()
+
+    def _setup_axes(self, ax, ylabel, color):
+        """Setup axes with modern dark theme styling"""
+        ax.set_xlabel('Time [s]', color='#a0d8f1', fontsize=10, fontweight='bold')
+        ax.set_ylabel(ylabel, color=color, fontsize=10, fontweight='bold')
+        ax.grid(True, alpha=0.2, color='#4a5568', linestyle='--', linewidth=0.5)
+        ax.spines['bottom'].set_color('#4a5568')
+        ax.spines['top'].set_color('#4a5568')
+        ax.spines['left'].set_color('#4a5568')
+        ax.spines['right'].set_color('#4a5568')
+        ax.tick_params(colors='#a0d8f1', labelsize=9)
+
+    def add_data_point(self, time: float, variables: dict):
+        """Add new data point and update plot"""
+        self.time_data.append(time)
+
+        for var_name, value in variables.items():
+            if var_name not in self.var_data:
+                self.var_data[var_name] = deque(maxlen=self.max_points)
+            self.var_data[var_name].append(value)
+
+    def update_plot(self):
+        """Redraw the plot with current data"""
+        if len(self.time_data) == 0:
+            return
+
+        # Clear axes
+        self.ax1.clear()
+        self.ax2.clear()
+
+        # Calm color palette (pastel tones)
+        colors_real = ['#66b3ff', '#99d98c', '#ffb347', '#b19cd9']
+        colors_other = ['#ff8fa3', '#74c0fc', '#ffd93d', '#a7c957']
+
+        # Plot Real variables on ax1
+        color_idx = 0
+        for var_name, data in self.var_data.items():
+            if var_name.startswith('Real'):
+                color = colors_real[color_idx % len(colors_real)]
+                self.ax1.plot(list(self.time_data), list(data),
+                             label=var_name, color=color, linewidth=1.5, alpha=0.85)
+                color_idx += 1
+
+        # Plot other variables on ax2
+        color_idx = 0
+        for var_name, data in self.var_data.items():
+            if not var_name.startswith('Real'):
+                color = colors_other[color_idx % len(colors_other)]
+                self.ax2.plot(list(self.time_data), list(data),
+                             label=var_name, color=color, linewidth=1.5, alpha=0.85,
+                             marker='o', markersize=2, markevery=10)
+                color_idx += 1
+
+        # Configure axes
+        self._setup_axes(self.ax1, 'Real Variables', '#66b3ff')
+        self._setup_axes(self.ax2, 'Other Variables', '#ff8fa3')
+
+        # Legends with modern styling
+        if self.ax1.get_legend_handles_labels()[0]:
+            self.ax1.legend(loc='upper right', fontsize=8, framealpha=0.9,
+                          facecolor='#1e1e1e', edgecolor='#4a4a4a')
+        if self.ax2.get_legend_handles_labels()[0]:
+            self.ax2.legend(loc='upper right', fontsize=8, framealpha=0.9,
+                          facecolor='#1e1e1e', edgecolor='#4a4a4a')
+
+        self.figure.tight_layout(pad=2.0)
+        self.canvas.draw()
+
+    def clear(self):
+        """Clear all data"""
+        self.time_data.clear()
+        self.var_data.clear()
+        self.ax1.clear()
+        self.ax2.clear()
+        self._setup_axes(self.ax1, 'Real Variables', '#66b3ff')
+        self._setup_axes(self.ax2, 'Other Variables', '#ff8fa3')
+        self.canvas.draw()
+
+
+class FmiMainWindow(QMainWindow):
+    """Main window for FMI GUI application with modern dark theme"""
+
+    def __init__(self):
+        super().__init__()
+        self.simulation_thread = None
+        self.plot_update_timer = QTimer()
+        self.plot_update_timer.timeout.connect(self.update_plot_display)
+
+        self.init_ui()
+
+    def init_ui(self):
+        """Initialize user interface"""
+        self.setWindowTitle('⚡ FMI 3.0 Co-Simulation Studio')
+        self.setGeometry(100, 100, 1600, 950)
+
+        # Apply dark theme stylesheet
+        self.setStyleSheet(DARK_THEME_STYLE)
+
+        # Central widget
+        central_widget = QWidget()
+        self.setCentralWidget(central_widget)
+
+        # Main layout
+        main_layout = QHBoxLayout()
+        central_widget.setLayout(main_layout)
+
+        # Left panel (controls)
+        left_panel = self.create_control_panel()
+
+        # Right panel (plot and log)
+        right_panel = self.create_display_panel()
+
+        # Add to main layout with splitter
+        splitter = QSplitter(Qt.Orientation.Horizontal)
+        splitter.addWidget(left_panel)
+        splitter.addWidget(right_panel)
+        splitter.setSizes([450, 1150])
+
+        main_layout.addWidget(splitter)
+
+        # Status bar
+        self.status_bar = QStatusBar()
+        self.setStatusBar(self.status_bar)
+        self.status_label = QLabel("🔵 準備完了")
+        self.status_bar.addWidget(self.status_label)
+
+        # Progress bar in status bar
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setMaximumWidth(200)
+        self.progress_bar.setValue(0)
+        self.status_bar.addPermanentWidget(self.progress_bar)
+
+    def create_control_panel(self) -> QWidget:
+        """Create control panel with settings"""
+        panel = QWidget()
+        layout = QVBoxLayout()
+        panel.setLayout(layout)
+
+        # Title label with icon
+        title_label = QLabel("⚙️ コントロールパネル")
+        title_font = QFont()
+        title_font.setPointSize(14)
+        title_font.setBold(True)
+        title_label.setFont(title_font)
+        title_label.setStyleSheet("color: #a0d8f1; padding: 10px;")
+        layout.addWidget(title_label)
+
+        # Connection settings
+        conn_group = QGroupBox("🔗 接続設定")
+        conn_layout = QGridLayout()
+
+        conn_layout.addWidget(QLabel("サーバーアドレス:"), 0, 0)
+        self.server_input = QLineEdit("localhost:50051")
+        conn_layout.addWidget(self.server_input, 0, 1)
+
+        conn_layout.addWidget(QLabel("インスタンス名:"), 1, 0)
+        self.instance_input = QLineEdit("gui_sim")
+        conn_layout.addWidget(self.instance_input, 1, 1)
+
+        conn_group.setLayout(conn_layout)
+        layout.addWidget(conn_group)
+
+        # Simulation parameters
+        sim_group = QGroupBox("🎮 シミュレーション設定")
+        sim_layout = QGridLayout()
+
+        sim_layout.addWidget(QLabel("開始時刻 [s]:"), 0, 0)
+        self.start_time_input = QDoubleSpinBox()
+        self.start_time_input.setValue(0.0)
+        self.start_time_input.setDecimals(3)
+        sim_layout.addWidget(self.start_time_input, 0, 1)
+
+        sim_layout.addWidget(QLabel("終了時刻 [s]:"), 1, 0)
+        self.stop_time_input = QDoubleSpinBox()
+        self.stop_time_input.setValue(10.0)
+        self.stop_time_input.setMaximum(10000.0)
+        self.stop_time_input.setDecimals(3)
+        sim_layout.addWidget(self.stop_time_input, 1, 1)
+
+        sim_layout.addWidget(QLabel("ステップサイズ [s]:"), 2, 0)
+        self.step_size_input = QDoubleSpinBox()
+        self.step_size_input.setValue(0.1)
+        self.step_size_input.setDecimals(4)
+        self.step_size_input.setSingleStep(0.01)
+        sim_layout.addWidget(self.step_size_input, 2, 1)
+
+        sim_layout.addWidget(QLabel("許容誤差:"), 3, 0)
+        self.tolerance_input = QDoubleSpinBox()
+        self.tolerance_input.setValue(1e-6)
+        self.tolerance_input.setDecimals(9)
+        self.tolerance_input.setSingleStep(1e-7)
+        self.tolerance_input.setMaximum(1.0)
+        sim_layout.addWidget(self.tolerance_input, 3, 1)
+
+        sim_group.setLayout(sim_layout)
+        layout.addWidget(sim_group)
+
+        # Control buttons with icons
+        button_layout = QVBoxLayout()
+        button_layout.setSpacing(10)
+
+        self.start_button = QPushButton("▶ 開始")
+        self.start_button.setObjectName("startButton")
+        self.start_button.clicked.connect(self.start_simulation)
+        button_layout.addWidget(self.start_button)
+
+        self.stop_button = QPushButton("■ 停止")
+        self.stop_button.setObjectName("stopButton")
+        self.stop_button.clicked.connect(self.stop_simulation)
+        self.stop_button.setEnabled(False)
+        button_layout.addWidget(self.stop_button)
+
+        self.clear_button = QPushButton("✕ クリア")
+        self.clear_button.setObjectName("clearButton")
+        self.clear_button.clicked.connect(self.clear_display)
+        button_layout.addWidget(self.clear_button)
+
+        layout.addLayout(button_layout)
+
+        # Variable monitor table
+        var_group = QGroupBox("📊 変数モニター")
+        var_layout = QVBoxLayout()
+
+        self.var_table = QTableWidget(0, 2)
+        self.var_table.setHorizontalHeaderLabels(["変数名", "値"])
+        self.var_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        self.var_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        var_layout.addWidget(self.var_table)
+
+        var_group.setLayout(var_layout)
+        layout.addWidget(var_group)
+
+        layout.addStretch()
+
+        return panel
+
+    def create_display_panel(self) -> QWidget:
+        """Create display panel with plot and log"""
+        panel = QWidget()
+        layout = QVBoxLayout()
+        panel.setLayout(layout)
+
+        # Plot widget
+        plot_label = QLabel("📈 リアルタイムプロット")
+        plot_label_font = QFont()
+        plot_label_font.setPointSize(12)
+        plot_label_font.setBold(True)
+        plot_label.setFont(plot_label_font)
+        plot_label.setStyleSheet("color: #a0d8f1; padding: 5px;")
+        layout.addWidget(plot_label)
+
+        self.plot_widget = PlotWidget()
+        layout.addWidget(self.plot_widget, stretch=3)
+
+        # Log display
+        log_group = QGroupBox("📝 ログ")
+        log_layout = QVBoxLayout()
+
+        self.log_display = QTextEdit()
+        self.log_display.setReadOnly(True)
+        self.log_display.setMaximumHeight(220)
+        font = QFont("Consolas", 9)
+        self.log_display.setFont(font)
+
+        log_layout.addWidget(self.log_display)
+        log_group.setLayout(log_layout)
+
+        layout.addWidget(log_group, stretch=1)
+
+        return panel
+
+    def start_simulation(self):
+        """Start simulation in background thread"""
+        # Disable start button
+        self.start_button.setEnabled(False)
+        self.stop_button.setEnabled(True)
+        self.status_label.setText("🟢 シミュレーション実行中...")
+        self.progress_bar.setValue(0)
+
+        # Clear previous data
+        self.plot_widget.clear()
+        self.var_table.setRowCount(0)
+
+        # Prepare configuration
+        config = {
+            'server_address': self.server_input.text(),
+            'instance_name': self.instance_input.text(),
+            'start_time': self.start_time_input.value(),
+            'stop_time': self.stop_time_input.value(),
+            'step_size': self.step_size_input.value(),
+            'tolerance': self.tolerance_input.value(),
+            'monitor_real': [0, 1],
+            'monitor_int32': [10],
+            'monitor_boolean': [20],
+        }
+
+        # Create and start simulation thread
+        self.simulation_thread = SimulationThread(config)
+        self.simulation_thread.log_signal.connect(self.append_log)
+        self.simulation_thread.progress_signal.connect(self.update_progress)
+        self.simulation_thread.progress_percent_signal.connect(self.update_progress_bar)
+        self.simulation_thread.finished_signal.connect(self.simulation_finished)
+        self.simulation_thread.start()
+
+        # Start plot update timer
+        self.plot_update_timer.start(100)  # Update every 100ms
+
+        self.append_log("INFO", "🚀 シミュレーション開始")
+
+    def stop_simulation(self):
+        """Stop running simulation"""
+        if self.simulation_thread and self.simulation_thread.isRunning():
+            self.simulation_thread.stop()
+            self.append_log("INFO", "⏸️ 停止要求送信")
+            self.status_label.setText("🟡 停止処理中...")
+
+    def simulation_finished(self, success: bool, message: str):
+        """Called when simulation finishes"""
+        self.start_button.setEnabled(True)
+        self.stop_button.setEnabled(False)
+        self.plot_update_timer.stop()
+
+        # Final plot update
+        self.plot_widget.update_plot()
+
+        if success:
+            self.status_label.setText("🔵 準備完了")
+            self.progress_bar.setValue(100)
+        else:
+            self.status_label.setText("🔴 エラー")
+
+        level = "INFO" if success else "ERROR"
+        self.append_log(level, message)
+
+    def update_progress(self, time: float, variables: dict):
+        """Update progress display"""
+        # Add data to plot
+        self.plot_widget.add_data_point(time, variables)
+
+        # Update variable table
+        self.var_table.setRowCount(len(variables))
+        for i, (var_name, value) in enumerate(variables.items()):
+            self.var_table.setItem(i, 0, QTableWidgetItem(var_name))
+            if isinstance(value, float):
+                self.var_table.setItem(i, 1, QTableWidgetItem(f"{value:.6f}"))
+            else:
+                self.var_table.setItem(i, 1, QTableWidgetItem(str(value)))
+
+    def update_progress_bar(self, percentage: int):
+        """Update progress bar"""
+        self.progress_bar.setValue(percentage)
+
+    def update_plot_display(self):
+        """Periodic plot update"""
+        self.plot_widget.update_plot()
+
+    def append_log(self, level: str, message: str):
+        """Append message to log display"""
+        timestamp = QTime.currentTime().toString("hh:mm:ss.zzz")
+        formatted = f"[{timestamp}] {level:5s} - {message}"
+
+        # Color coding with modern colors
+        if level == "ERROR":
+            formatted = f'<span style="color: #ff6b9d;">{formatted}</span>'
+        elif level == "WARNING":
+            formatted = f'<span style="color: #feca57;">{formatted}</span>'
+        elif level == "DEBUG":
+            formatted = f'<span style="color: #778899;">{formatted}</span>'
+        else:
+            formatted = f'<span style="color: #a0d8f1;">{formatted}</span>'
+
+        self.log_display.append(formatted)
+
+        # Auto-scroll to bottom
+        cursor = self.log_display.textCursor()
+        cursor.movePosition(QTextCursor.MoveOperation.End)
+        self.log_display.setTextCursor(cursor)
+
+    def clear_display(self):
+        """Clear all displays"""
+        self.plot_widget.clear()
+        self.log_display.clear()
+        self.var_table.setRowCount(0)
+        self.progress_bar.setValue(0)
+        self.append_log("INFO", "🗑️ 表示をクリアしました")
+
+
+def main():
+    """Main entry point"""
+    # Fix HiDPI scaling issues - disable auto scaling to prevent large cursor.
+    # QT_AUTO_SCREEN_SCALE_FACTOR is Qt 5's; QT_ENABLE_HIGHDPI_SCALING is the
+    # Qt 6 variable that replaces Qt 5's AA_DisableHighDpiScaling attribute.
+    os.environ["QT_AUTO_SCREEN_SCALE_FACTOR"] = "0"
+    os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"
+    os.environ["QT_SCALE_FACTOR"] = "1.0"
+    os.environ["QT_FONT_DPI"] = "96"  # Standard DPI
+
+    # X11 cursor size settings (for WSL2/Linux)
+    os.environ["XCURSOR_SIZE"] = "24"  # Standard cursor size
+
+    # Disable high DPI scaling completely
+    QApplication.setAttribute(Qt.ApplicationAttribute.AA_Use96Dpi, True)
+
+    app = QApplication(sys.argv)
+    app.setStyle('Fusion')  # Modern style base
+
+    # Set application-wide font with standard size
+    app_font = QFont("Segoe UI", 9)
+    app.setFont(app_font)
+
+    window = FmiMainWindow()
+    window.show()
+
+    sys.exit(app.exec())
+
+
+if __name__ == '__main__':
+    main()

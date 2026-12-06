@@ -1,0 +1,5 @@
+# Copyright (c) 2026 The kirimasim-fmi Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# The sdist carries the protocol, from which setup.py generates the code.
+include proto/kirimasim_fmi/proto/*.proto
+exclude src/kirimasim_fmi/proto/*_pb2.py src/kirimasim_fmi/proto/*_pb2_grpc.py

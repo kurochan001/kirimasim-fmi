@@ -1,0 +1,102 @@
+# kirimasim-fmi
+
+[日本語](README.ja.md)
+
+[Documentation guide](docs/README.md) · [User manual](docs/USER_MANUAL.md) · [Reference manual](docs/REFERENCE_MANUAL.md) · [Glossary](docs/GLOSSARY.md) · [FAQ](docs/FAQ.md) · [Plan](docs/notes/plan.md)
+
+[![CI](https://github.com/kurochan001/kirimasim-fmi/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kurochan001/kirimasim-fmi/actions/workflows/ci.yml?query=branch%3Amain)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](#try-it-with-the-mock-backend)
+[![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
+
+An FMI 3 co-simulation master, written in Python. It drives FMI 3 Co-Simulation FMUs and steps them together, with early return and rollback for events. In the kirimasim series it is the importer, the side that loads and runs FMUs: milestones M14–M16 of [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams) make analog, digital and mixed-signal FMUs, and kirimasim-fmi is to run them together with FMUs made by other tools.
+
+## What it is for
+
+kirimasim-fmi is for running models made by different tools as one simulation, when each model is an FMI 3 Co-Simulation FMU. It is planned for these uses:
+
+- Simulating a whole system: electronic circuits that kirimasim-ams makes into FMUs, connected with plant models made by other tools, such as a motor or a power supply (M2, M5).
+- Checking the error of co-simulation: an analog FMU and a digital FMU connected by this master, compared with the same design as one mixed-signal FMU, such as a PLL (M5).
+- Handling events that cross FMUs, such as a switch or an impact, with early return, Event Mode and rollback (M3).
+- Running one FMU from the command line and writing its results as CSV (M1), and running FMUs in separate processes or on other machines (M4).
+
+At M0 it loads no FMU files and drives only the mock backend, so for now it serves to:
+
+- Learn the calls of FMI 3 co-simulation (instantiate, initialize, repeat `doStep`, terminate) by running the four examples and the GUI.
+- Try early return and the coordinated rollback of several instances on the mock.
+- Develop the master itself, on its tests and CI.
+
+It is not yet for simulation work on real models, and building a backend on the current protocol is not advised, because M4 rewrites it. The uses that name a milestone are planned and not checked; [Status](#status) below and the [plan](docs/notes/plan.md) give the details.
+
+## Status
+
+The project is at milestone M0 of its [plan](docs/notes/plan.md), which sets up the repository with its tests and CI. What works now:
+
+- `FmuInstance` drives one FMU instance on a backend server through the project's own gRPC protocol, `fmi3_remote.proto`: life cycle, `DoStep` with early return, Float64, Int32 and Boolean variables, and state save and restore.
+- `MultiSimulation` steps several instances, in threads or one by one, with a coordinated rollback when one returns early.
+- A mock backend, `python -m kirimasim_fmi.mock`, for development and tests.
+- A GUI, `kirimasim-fmi-gui`, that runs one instance and plots its variables.
+
+![The kirimasim_fmi package runs in a Python process. The examples, the GUI or a script use FmuInstance directly, or through MultiSimulation, which steps several instances. Each FmuInstance sends gRPC requests naming an instance_id to a backend server, without TLS, and gets base.status and values back. At M0 the backend is the mock, which keeps one small model per instance. Planned: M1 loads FMU files without a server, and M4 runs each FMU in its own process.](docs/diagrams/architecture.svg)
+
+Planned, by milestone of the [plan](docs/notes/plan.md):
+
+| Not yet | Milestone |
+| --- | --- |
+| Loading FMU files through FMPy, and checking what each FMU can do | M1, with release 0.1.0 |
+| Connecting the variables of several FMUs from a TOML file, and writing CSV | M2 |
+| Event Mode, and exact and ordered handling of events across FMUs | M3 |
+| The protocol in FMI 3.0.2 terms, `kirimasim-fmi serve`, parallel steps in separate processes, TLS | M4 |
+| Running the FMUs of kirimasim-ams M14–M16 | M5 |
+| A GUI that runs a TOML system, and VCD output | M6 |
+| Reading the system from an SSP 2.0.1 file | M7 |
+
+From M1, FMUs made by any tool are to run if they follow FMI 3.0.2 and support Co-Simulation. This is planned, not yet checked; the [FAQ](docs/FAQ.md#can-it-run-fmus-made-by-other-tools-such-as-simulink) gives the conditions.
+
+The protocol still has names from FMI 2; the [reference manual](docs/REFERENCE_MANUAL.md#known-issues) lists the known issues.
+
+Proposed and not decided: a proxy FMU, as milestone M8 after M4, would let any FMI 3 importer run an FMU on another machine through `kirimasim-fmi serve`. It is built only if the owner decides E11 for it; the [proxy FMU plan](docs/notes/proxy-fmu.md) gives the research and the design.
+
+![Proposed, not built. On the importer's machine, any FMI 3 importer, such as FMPy or fmusim, loads model-proxy.fmu and connects it with other FMUs as usual. The proxy holds the real FMU's modelDescription.xml, a forwarding binary for each platform, and the server's address and CA certificate, but no model and no token. Each FMI call crosses the network as one gRPC call over TLS, and the reply brings back the status, the values and the logged messages; a lost connection gives fmi3Error. On the server's machine, kirimasim-fmi serve model.fmu checks the token and the instantiationToken and starts one worker process per instance, which loads the real FMU through FMPy; its binary and resources stay there.](docs/diagrams/proxy-fmu.svg)
+
+## Try it with the mock backend
+
+Python 3.10 or later. Installing builds the gRPC code from `proto/`; protoc need not be installed.
+
+```sh
+git clone https://github.com/kurochan001/kirimasim-fmi.git
+cd kirimasim-fmi
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[gui,test]'
+python -m kirimasim_fmi.mock --events      # listens on 127.0.0.1:50051
+```
+
+In another terminal, with the same environment:
+
+```sh
+python examples/parallel_rollback_simulation.py   # three FMUs, a rollback at each event
+kirimasim-fmi-gui                                  # the GUI, against the same mock
+pytest                                             # the tests start their own mocks
+```
+
+The [user manual](docs/USER_MANUAL.md) explains each step and the other examples.
+
+## Security
+
+The mock backend and the protocol have no authentication or TLS. The mock listens on `127.0.0.1` by default and warns when told to listen on any other address. Do not expose it to a network: whoever reaches the port can drive it. Its saved states are JSON, never pickle. See the [security policy](SECURITY.md).
+
+## Documentation
+
+- [User manual](docs/USER_MANUAL.md): installing, the mock, the examples, the GUI and the tests.
+- [Reference manual](docs/REFERENCE_MANUAL.md): the Python API, the protocol, rollback, errors and known issues.
+- [Glossary](docs/GLOSSARY.md) and [FAQ](docs/FAQ.md).
+- [Plan](docs/notes/plan.md): milestones M0–M7, their completion criteria, risks and open decisions.
+- [Diagrams](docs/diagrams/README.md): the figures of these documents.
+- [Contributing](CONTRIBUTING.md), [security policy](SECURITY.md), [code of conduct](CODE_OF_CONDUCT.md), and the rules for coding agents in [CLAUDE.md](CLAUDE.md) and [AGENTS.md](AGENTS.md).
+
+## Origin
+
+kirimasim-fmi was newly created in December 2026.
+
+## License
+
+kirimasim-fmi is licensed under the Apache License 2.0 with LLVM Exceptions (`Apache-2.0 WITH LLVM-exception`), as kirimasim-ams is. See [LICENSE](LICENSE), and [LICENSE.md](LICENSE.md) for a reading copy. The optional GUI uses PySide6, which is licensed under the LGPL-3.0 (or the GPL); it is installed separately with the `gui` extra and is not part of this repository.

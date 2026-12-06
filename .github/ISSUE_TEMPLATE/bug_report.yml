@@ -1,0 +1,58 @@
+# Copyright (c) 2026 The kirimasim-fmi Authors
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+name: "Bug report / 不具合の報告"
+description: "kirimasim-fmi behaves differently from what you expect / kirimasim-fmi が期待と異なる動作をする場合"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not post the output of commercial tools. / 商用ツールの出力は投稿しないでください。**
+
+        Keep the output, logs, diagnostics and results of commercial simulators and co-simulation tools out of the body,
+        comments, attachments, screenshots and linked resources, including anonymized excerpts, summaries and results run by others.
+        Explain expected behavior in your own words, with a section of the FMI 3.0.2 standard, an analytic solution or a run of FMPy or fmusim,
+        and with FMUs and files you made yourself or the Reference FMUs.
+        Do not reproduce text of standards, papers or manuals, others' code, or confidential information from your employer.
+
+        商用のシミュレータや協調シミュレーションのツールの出力・ログ・診断・結果を、本文・コメント・添付・画像・リンク先に含めないでください。
+        匿名化した抜粋・要約や、他の人が実行した結果も同じです。
+        期待する動作は、FMI 3.0.2 の節、解析解、FMPy か fmusim の実行と、自分で作った FMU とファイルか Reference FMUs で、自分の言葉で説明してください。
+        規格書・論文・マニュアルの本文、他人のコード、勤務先の機密情報も転載しないでください。
+
+        [Posting policy](https://github.com/kurochan001/kirimasim-fmi/blob/main/docs/FAQ.md#may-i-include-the-output-of-commercial-tools-in-an-issue) · [投稿方針](https://github.com/kurochan001/kirimasim-fmi/blob/main/docs/FAQ.ja.md#%E5%95%86%E7%94%A8%E3%83%84%E3%83%BC%E3%83%AB%E3%81%AE%E5%87%BA%E5%8A%9B%E3%82%92-issue-%E3%81%AB%E8%BC%89%E3%81%9B%E3%81%A6%E3%82%88%E3%81%84%E3%81%A7%E3%81%99%E3%81%8B)
+  - type: checkboxes
+    id: posting-policy
+    attributes:
+      label: "Before posting / 投稿前の確認"
+      options:
+        - label: "I have excluded the output of commercial tools and will keep it out of comments and attachments. / 商用ツールの出力を含めず、コメント・添付にも持ち込まないことを確認しました。"
+          required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: "What happened / 起きたこと"
+      description: "Record the commands or the Python code, the backend (the mock and its options, or another server), the actual output and the log. / コマンドか Python のコード、バックエンド（モックとそのオプション、またはほかのサーバ）、実際の出力とログを記録してください。"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "What you expected / 期待した動作"
+      description: "Give the expected behavior and its grounds in your own words: a section of the reference manual or of FMI 3.0.2, an analytic solution, or a run of FMPy or fmusim, with versions. / 期待する動作と根拠（リファレンスマニュアルか FMI 3.0.2 の節、解析解、FMPy か fmusim の実行。版も添える）を自分の言葉で示してください。"
+    validations:
+      required: false
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Environment / 環境"
+      description: "Omit private paths and machine identifiers. / 非公開のパス・機械識別子は除いてください。"
+      value: |
+        - kirimasim-fmi commit / kirimasim-fmi のコミット:
+        - Python version / Python の版:
+        - grpcio and protobuf versions / grpcio と protobuf の版:
+        - PySide6 version, if the GUI is involved / GUI が関わる場合は PySide6 の版:
+        - OS and CPU / OS と CPU:
+    validations:
+      required: false
