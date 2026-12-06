@@ -6,6 +6,7 @@ Needs the gui extra; skipped without it.
 """
 
 import os
+import re
 
 import pytest
 
@@ -15,7 +16,7 @@ pytest.importorskip("matplotlib")
 
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from kirimasim_fmi.gui import app  # noqa: E402
+from kirimasim_fmi.gui import app, i18n  # noqa: E402
 from kirimasim_fmi.mock import MockFmi3RemoteServicer  # noqa: E402
 from kirimasim_fmi.proto import fmi3_remote_pb2 as pb  # noqa: E402
 
@@ -23,6 +24,13 @@ from kirimasim_fmi.proto import fmi3_remote_pb2 as pb  # noqa: E402
 @pytest.fixture(scope="module")
 def qapp():
     return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def language():
+    """Sets the GUI's language for one test; English again after it"""
+    yield i18n.set_language
+    i18n.set_language("en")
 
 
 def test_window_builds(qapp):
@@ -95,7 +103,8 @@ def test_simulation_thread_ends_at_the_stop_time(qapp, start_mock, start, stop, 
     assert max(percentages) == percentages[-1] == 100
 
 
-def test_simulation_thread_refuses_a_step_of_zero(qapp, start_mock):
+def test_simulation_thread_refuses_a_step_of_zero(qapp, start_mock, language):
+    language("ja")
     address, recorder = start_mock(StepRecorder())
     times, _, finished = run_thread(address, 0.0, 1.0, 0.0)
     assert [ok for ok, _ in finished] == [False]
@@ -191,3 +200,115 @@ def test_display_defaults_do_not_override_the_user():
     assert environ["QT_SCALE_FACTOR"] == "2" and environ["XCURSOR_SIZE"] == "48"
     assert environ["QT_ENABLE_HIGHDPI_SCALING"] == "0" and environ["QT_FONT_DPI"] == "96"
     assert set(environ) == set(app.DISPLAY_DEFAULTS)
+
+
+def window_texts(window):
+    """The texts of the window's labels, buttons, group titles and table headers"""
+    from PySide6.QtWidgets import QGroupBox, QLabel, QPushButton
+
+    texts = [w.text() for w in window.findChildren(QLabel) + window.findChildren(QPushButton)]
+    texts += [w.title() for w in window.findChildren(QGroupBox)]
+    texts += [window.var_table.horizontalHeaderItem(i).text() for i in range(window.var_table.columnCount())]
+    return texts
+
+
+JAPANESE_TEXT = r"[぀-ヿ㐀-鿿]"
+
+
+def test_window_in_english(qapp, language):
+    language("en")
+    window = app.FmiMainWindow()
+    texts = window_texts(window)
+    assert "Server address:" in texts and "▶ Start" in texts and "Name" in texts
+    assert [text for text in texts if re.search(JAPANESE_TEXT, text)] == []
+    window.close()
+
+
+def test_window_in_japanese(qapp, language):
+    language("ja")
+    window = app.FmiMainWindow()
+    texts = window_texts(window)
+    assert "サーバーアドレス:" in texts and "▶ 開始" in texts and "変数名" in texts
+    assert "Server address:" not in texts
+    window.close()
+
+
+LOGS = {
+    "en": ["🚀 Starting the simulation...", "🔗 Connecting to {address}", "✅ Connected", "⚙️ Initialized",
+           "🛑 The FMU asked to terminate"],
+    "ja": ["🚀 シミュレーション開始...", "🔗 接続中: {address}", "✅ 接続成功", "⚙️ 初期化完了",
+           "🛑 シミュレーション終了要求"],
+}
+FINISHED = {"en": "✨ Simulation finished (4 steps)", "ja": "✨ シミュレーション完了 (4 steps)"}
+
+
+@pytest.mark.parametrize("lang", ["en", "ja"])
+def test_simulation_thread_logs_in_the_language(qapp, mock_address, language, lang):
+    # Four steps write no "Step n/m" line; the mock asks to terminate in the last.
+    language(lang)
+    thread = app.SimulationThread({
+        "server_address": mock_address, "instance_name": "gui_test",
+        "start_time": 0.0, "stop_time": 1.0, "step_size": 0.25, "tolerance": 1e-6,
+    })
+    logs, finished = [], []
+    thread.log_signal.connect(lambda level, message: logs.append(message))
+    thread.finished_signal.connect(lambda ok, message: finished.append((ok, message)))
+    thread.run()
+    assert logs == [line.format(address=mock_address) for line in LOGS[lang]]
+    assert finished == [(True, FINISHED[lang])]
+
+
+@pytest.mark.parametrize("argv, locale_name, expected", [
+    ([], "ja_JP", ("ja", [])),
+    ([], "en_US", ("en", [])),
+    (["--lang", "en"], "ja_JP", ("en", [])),
+    (["--lang=ja"], "de_DE", ("ja", [])),
+    (["-style", "fusion"], "en_US", ("en", ["-style", "fusion"])),
+])
+def test_parse_arguments(argv, locale_name, expected):
+    assert app.parse_arguments(argv, locale_name) == expected
+
+
+def test_parse_arguments_refuses_an_unknown_language(capsys):
+    with pytest.raises(SystemExit):
+        app.parse_arguments(["--lang", "fr"], "en_US")
+    assert "invalid choice: 'fr'" in capsys.readouterr().err
+
+
+def test_main_opens_the_window_in_the_language_asked(qapp, monkeypatch, language):
+    # QApplication and the window are replaced, so that main returns at once
+    # instead of entering Qt's event loop. The window records the language
+    # it is built in; the arguments not for the GUI go to Qt.
+    import sys
+
+    opened = []
+
+    class Application:
+        setAttribute = staticmethod(lambda *arguments: None)
+
+        def __init__(self, arguments):
+            opened.append(("Qt's arguments", arguments))
+
+        def setStyle(self, style):
+            pass
+
+        def setFont(self, font):
+            pass
+
+        def exec(self):
+            return 0
+
+    class Window:
+        def __init__(self):
+            opened.append(("language", i18n.language()))
+
+        def show(self):
+            pass
+
+    monkeypatch.setattr(app, "QApplication", Application)
+    monkeypatch.setattr(app, "FmiMainWindow", Window)
+    monkeypatch.setattr(app, "set_display_defaults", lambda: None)
+    with pytest.raises(SystemExit) as exit:
+        app.main(["--lang", "ja", "-style", "fusion"])
+    assert exit.value.code == 0
+    assert opened == [("Qt's arguments", [sys.argv[0], "-style", "fusion"]), ("language", "ja")]

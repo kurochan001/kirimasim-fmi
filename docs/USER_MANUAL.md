@@ -96,6 +96,8 @@ kirimasim-fmi-gui
 
 Check the server address on the left, set the times and the step size, and press the start button. The table shows the latest values, and the plot shows the Float64 values above and the others below. The stop button ends the run, and the clear button empties the plot and the log.
 
+The window is in English, or in Japanese if the system's locale is Japanese. To choose, add `--lang en` or `--lang ja`, such as `kirimasim-fmi-gui --lang en`.
+
 ## Run the tests
 
 ```sh

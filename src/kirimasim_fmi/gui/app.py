@@ -7,6 +7,7 @@ PySide6-based graphical interface for FMI simulation with real-time plotting.
 Modern dark theme with gradient effects and smooth animations.
 """
 
+import argparse
 import math
 import os
 import sys
@@ -15,7 +16,7 @@ from collections import deque
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
-from PySide6.QtCore import Qt, QThread, QTime, QTimer, Signal
+from PySide6.QtCore import QLocale, Qt, QThread, QTime, QTimer, Signal
 from PySide6.QtGui import QFont, QTextCursor
 from PySide6.QtWidgets import (
     QApplication,
@@ -39,6 +40,8 @@ from PySide6.QtWidgets import (
 )
 
 from kirimasim_fmi import FmuInstance
+from kirimasim_fmi.gui import i18n
+from kirimasim_fmi.gui.i18n import tr
 
 # Calm Dark Theme Stylesheet (VS Code inspired)
 DARK_THEME_STYLE = """
@@ -241,11 +244,11 @@ class SimulationThread(QThread):
         """Execute simulation in background thread"""
         fmu = None
         try:
-            self.log_signal.emit("INFO", "🚀 シミュレーション開始...")
+            self.log_signal.emit("INFO", "🚀 " + tr("Starting the simulation..."))
 
             # Checked before anything is sent to the backend
             if not self.config['step_size'] > 0.0:
-                raise ValueError("ステップサイズは 0 より大きくしてください")
+                raise ValueError(tr("The step size must be greater than 0"))
 
             # Create FMU instance
             fmu = FmuInstance(
@@ -255,9 +258,10 @@ class SimulationThread(QThread):
             )
 
             # Connect
-            self.log_signal.emit("INFO", f"🔗 接続中: {self.config['server_address']}")
+            address = self.config['server_address']
+            self.log_signal.emit("INFO", "🔗 " + tr("Connecting to {address}").format(address=address))
             fmu.connect()
-            self.log_signal.emit("INFO", "✅ 接続成功")
+            self.log_signal.emit("INFO", "✅ " + tr("Connected"))
 
             # Initialize
             fmu.instantiate_co_simulation()
@@ -275,7 +279,7 @@ class SimulationThread(QThread):
             fmu.enter_initialization_mode()
             fmu.exit_initialization_mode()
 
-            self.log_signal.emit("INFO", "⚙️ 初期化完了")
+            self.log_signal.emit("INFO", "⚙️ " + tr("Initialized"))
 
             # Simulation loop. The communication points are
             # start_time + n * step_size, and the last one is stop_time:
@@ -344,7 +348,7 @@ class SimulationThread(QThread):
 
                 # The step that asks to terminate was made: it is shown above.
                 if terminate:
-                    self.log_signal.emit("INFO", "🛑 シミュレーション終了要求")
+                    self.log_signal.emit("INFO", "🛑 " + tr("The FMU asked to terminate"))
                     break
 
             # Cleanup
@@ -354,13 +358,14 @@ class SimulationThread(QThread):
 
             if self.running:
                 self.finished_signal.emit(True,
-                    f"✨ シミュレーション完了 ({step_count} steps)")
+                    "✨ " + tr("Simulation finished ({steps} steps)").format(steps=step_count))
             else:
-                self.finished_signal.emit(False, "⏸️ シミュレーション中断")
+                self.finished_signal.emit(False, "⏸️ " + tr("Simulation stopped"))
 
         except Exception as e:
-            self.log_signal.emit("ERROR", f"❌ エラー: {str(e)}")
-            self.finished_signal.emit(False, f"❌ エラー: {str(e)}")
+            message = "❌ " + tr("Error: {error}").format(error=e)
+            self.log_signal.emit("ERROR", message)
+            self.finished_signal.emit(False, message)
 
         finally:
             # After an error, free the instance and close the channel, so
@@ -371,7 +376,7 @@ class SimulationThread(QThread):
                     if fmu.instance_id is not None:
                         fmu.free_instance()
                 except Exception as e:
-                    self.log_signal.emit("WARNING", f"⚠️ インスタンスを解放できません: {str(e)}")
+                    self.log_signal.emit("WARNING", "⚠️ " + tr("Cannot free the instance: {error}").format(error=e))
                 finally:
                     fmu.disconnect()
 
@@ -537,7 +542,7 @@ class FmiMainWindow(QMainWindow):
         # Status bar
         self.status_bar = QStatusBar()
         self.setStatusBar(self.status_bar)
-        self.status_label = QLabel("🔵 準備完了")
+        self.status_label = QLabel("🔵 " + tr("Ready"))
         self.status_bar.addWidget(self.status_label)
 
         # Progress bar in status bar
@@ -553,7 +558,7 @@ class FmiMainWindow(QMainWindow):
         panel.setLayout(layout)
 
         # Title label with icon
-        title_label = QLabel("⚙️ コントロールパネル")
+        title_label = QLabel("⚙️ " + tr("Control panel"))
         title_font = QFont()
         title_font.setPointSize(14)
         title_font.setBold(True)
@@ -562,14 +567,14 @@ class FmiMainWindow(QMainWindow):
         layout.addWidget(title_label)
 
         # Connection settings
-        conn_group = QGroupBox("🔗 接続設定")
+        conn_group = QGroupBox("🔗 " + tr("Connection"))
         conn_layout = QGridLayout()
 
-        conn_layout.addWidget(QLabel("サーバーアドレス:"), 0, 0)
+        conn_layout.addWidget(QLabel(tr("Server address:")), 0, 0)
         self.server_input = QLineEdit("localhost:50051")
         conn_layout.addWidget(self.server_input, 0, 1)
 
-        conn_layout.addWidget(QLabel("インスタンス名:"), 1, 0)
+        conn_layout.addWidget(QLabel(tr("Instance name:")), 1, 0)
         self.instance_input = QLineEdit("gui_sim")
         conn_layout.addWidget(self.instance_input, 1, 1)
 
@@ -577,23 +582,23 @@ class FmiMainWindow(QMainWindow):
         layout.addWidget(conn_group)
 
         # Simulation parameters
-        sim_group = QGroupBox("🎮 シミュレーション設定")
+        sim_group = QGroupBox("🎮 " + tr("Simulation"))
         sim_layout = QGridLayout()
 
-        sim_layout.addWidget(QLabel("開始時刻 [s]:"), 0, 0)
+        sim_layout.addWidget(QLabel(tr("Start time [s]:")), 0, 0)
         self.start_time_input = QDoubleSpinBox()
         self.start_time_input.setValue(0.0)
         self.start_time_input.setDecimals(3)
         sim_layout.addWidget(self.start_time_input, 0, 1)
 
-        sim_layout.addWidget(QLabel("終了時刻 [s]:"), 1, 0)
+        sim_layout.addWidget(QLabel(tr("Stop time [s]:")), 1, 0)
         self.stop_time_input = QDoubleSpinBox()
         self.stop_time_input.setValue(10.0)
         self.stop_time_input.setMaximum(10000.0)
         self.stop_time_input.setDecimals(3)
         sim_layout.addWidget(self.stop_time_input, 1, 1)
 
-        sim_layout.addWidget(QLabel("ステップサイズ [s]:"), 2, 0)
+        sim_layout.addWidget(QLabel(tr("Step size [s]:")), 2, 0)
         self.step_size_input = QDoubleSpinBox()
         self.step_size_input.setDecimals(4)
         self.step_size_input.setMinimum(0.0001)  # a step must be > 0
@@ -601,7 +606,7 @@ class FmiMainWindow(QMainWindow):
         self.step_size_input.setSingleStep(0.01)
         sim_layout.addWidget(self.step_size_input, 2, 1)
 
-        sim_layout.addWidget(QLabel("許容誤差:"), 3, 0)
+        sim_layout.addWidget(QLabel(tr("Tolerance:")), 3, 0)
         self.tolerance_input = QDoubleSpinBox()
         # Decimals first: with the default two, setValue(1e-6) rounds to 0.0.
         self.tolerance_input.setDecimals(9)
@@ -617,18 +622,18 @@ class FmiMainWindow(QMainWindow):
         button_layout = QVBoxLayout()
         button_layout.setSpacing(10)
 
-        self.start_button = QPushButton("▶ 開始")
+        self.start_button = QPushButton("▶ " + tr("Start"))
         self.start_button.setObjectName("startButton")
         self.start_button.clicked.connect(self.start_simulation)
         button_layout.addWidget(self.start_button)
 
-        self.stop_button = QPushButton("■ 停止")
+        self.stop_button = QPushButton("■ " + tr("Stop"))
         self.stop_button.setObjectName("stopButton")
         self.stop_button.clicked.connect(self.stop_simulation)
         self.stop_button.setEnabled(False)
         button_layout.addWidget(self.stop_button)
 
-        self.clear_button = QPushButton("✕ クリア")
+        self.clear_button = QPushButton("✕ " + tr("Clear"))
         self.clear_button.setObjectName("clearButton")
         self.clear_button.clicked.connect(self.clear_display)
         button_layout.addWidget(self.clear_button)
@@ -636,11 +641,11 @@ class FmiMainWindow(QMainWindow):
         layout.addLayout(button_layout)
 
         # Variable monitor table
-        var_group = QGroupBox("📊 変数モニター")
+        var_group = QGroupBox("📊 " + tr("Variables"))
         var_layout = QVBoxLayout()
 
         self.var_table = QTableWidget(0, 2)
-        self.var_table.setHorizontalHeaderLabels(["変数名", "値"])
+        self.var_table.setHorizontalHeaderLabels([tr("Name"), tr("Value")])
         self.var_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.var_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         var_layout.addWidget(self.var_table)
@@ -659,7 +664,7 @@ class FmiMainWindow(QMainWindow):
         panel.setLayout(layout)
 
         # Plot widget
-        plot_label = QLabel("📈 リアルタイムプロット")
+        plot_label = QLabel("📈 " + tr("Live plot"))
         plot_label_font = QFont()
         plot_label_font.setPointSize(12)
         plot_label_font.setBold(True)
@@ -671,7 +676,7 @@ class FmiMainWindow(QMainWindow):
         layout.addWidget(self.plot_widget, stretch=3)
 
         # Log display
-        log_group = QGroupBox("📝 ログ")
+        log_group = QGroupBox("📝 " + tr("Log"))
         log_layout = QVBoxLayout()
 
         self.log_display = QTextEdit()
@@ -692,7 +697,7 @@ class FmiMainWindow(QMainWindow):
         # Disable start button
         self.start_button.setEnabled(False)
         self.stop_button.setEnabled(True)
-        self.status_label.setText("🟢 シミュレーション実行中...")
+        self.status_label.setText("🟢 " + tr("Running..."))
         self.progress_bar.setValue(0)
 
         # Clear previous data
@@ -723,7 +728,7 @@ class FmiMainWindow(QMainWindow):
         # Start plot update timer
         self.plot_update_timer.start(100)  # Update every 100ms
 
-        self.append_log("INFO", "🚀 シミュレーション開始")
+        self.append_log("INFO", "🚀 " + tr("Simulation started"))
 
     def closeEvent(self, event):
         """Stop a running simulation before the window closes
@@ -743,8 +748,8 @@ class FmiMainWindow(QMainWindow):
         """Stop running simulation"""
         if self.simulation_thread and self.simulation_thread.isRunning():
             self.simulation_thread.stop()
-            self.append_log("INFO", "⏸️ 停止要求送信")
-            self.status_label.setText("🟡 停止処理中...")
+            self.append_log("INFO", "⏸️ " + tr("Stop requested"))
+            self.status_label.setText("🟡 " + tr("Stopping..."))
 
     def simulation_finished(self, success: bool, message: str):
         """Called when simulation finishes"""
@@ -756,10 +761,10 @@ class FmiMainWindow(QMainWindow):
         self.plot_widget.update_plot()
 
         if success:
-            self.status_label.setText("🔵 準備完了")
+            self.status_label.setText("🔵 " + tr("Ready"))
             self.progress_bar.setValue(100)
         else:
-            self.status_label.setText("🔴 エラー")
+            self.status_label.setText("🔴 " + tr("Error"))
 
         level = "INFO" if success else "ERROR"
         self.append_log(level, message)
@@ -814,7 +819,7 @@ class FmiMainWindow(QMainWindow):
         self.log_display.clear()
         self.var_table.setRowCount(0)
         self.progress_bar.setValue(0)
-        self.append_log("INFO", "🗑️ 表示をクリアしました")
+        self.append_log("INFO", "🗑️ " + tr("Display cleared"))
 
 
 # Fix HiDPI scaling issues - disable auto scaling to prevent large cursor.
@@ -840,14 +845,33 @@ def set_display_defaults(environ=os.environ):
         environ.setdefault(name, value)
 
 
-def main():
+def parse_arguments(argv, locale_name):
+    """(language, Qt's arguments) from the arguments after the command name
+
+    Without --lang, the language is that of the locale named locale_name:
+    Japanese for Japanese, English otherwise. Arguments that are not the
+    GUI's own are left for Qt, such as -style.
+    """
+    parser = argparse.ArgumentParser(
+        prog="kirimasim-fmi-gui",
+        description="Run one FMU instance on a backend server and plot its variables.")
+    parser.add_argument("--lang", choices=i18n.LANGUAGES,
+                        help="the language of the window: en (English) or ja (Japanese); "
+                             "by default Japanese if the system's locale is Japanese, and English otherwise")
+    args, qt_arguments = parser.parse_known_args(argv)
+    return args.lang or i18n.language_of_locale(locale_name), qt_arguments
+
+
+def main(argv=None):
     """Main entry point"""
+    language, qt_arguments = parse_arguments(sys.argv[1:] if argv is None else argv, QLocale.system().name())
+    i18n.set_language(language)
     set_display_defaults()
 
     # Disable high DPI scaling completely
     QApplication.setAttribute(Qt.ApplicationAttribute.AA_Use96Dpi, True)
 
-    app = QApplication(sys.argv)
+    app = QApplication([sys.argv[0], *qt_arguments])
     app.setStyle('Fusion')  # Modern style base
 
     # Set application-wide font with standard size
