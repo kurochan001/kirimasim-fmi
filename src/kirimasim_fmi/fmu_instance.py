@@ -92,6 +92,13 @@ class FmuInstance:
             self.stub = None
             logger.info("Disconnected")
 
+    def _require_instance(self) -> None:
+        """Raise RuntimeError unless there is an instance and a channel to it"""
+        if self.instance_id is None:
+            raise RuntimeError("Not instantiated. Call instantiate_co_simulation() first.")
+        if self.stub is None:
+            raise RuntimeError("Not connected. Call connect() first.")
+
     def _check_response(self, response, operation: str) -> None:
         """Check response status and raise exception if error"""
         status = Fmi3Status(response.base.status)
@@ -132,8 +139,7 @@ class FmuInstance:
             stop_time: Stop time (optional)
             tolerance: Solver tolerance (optional)
         """
-        if self.instance_id is None:
-            raise RuntimeError("Not instantiated. Call instantiate_co_simulation() first.")
+        self._require_instance()
 
         request = SetupExperimentRequest(
             instance_id=self.instance_id,
@@ -149,8 +155,7 @@ class FmuInstance:
 
     def enter_initialization_mode(self) -> None:
         """Enter initialization mode"""
-        if self.instance_id is None:
-            raise RuntimeError("Not instantiated")
+        self._require_instance()
 
         request = EnterInitializationModeRequest(instance_id=self.instance_id)
         response = self.stub.EnterInitializationMode(request)
@@ -159,8 +164,7 @@ class FmuInstance:
 
     def exit_initialization_mode(self) -> None:
         """Exit initialization mode"""
-        if self.instance_id is None:
-            raise RuntimeError("Not instantiated")
+        self._require_instance()
 
         request = ExitInitializationModeRequest(instance_id=self.instance_id)
         response = self.stub.ExitInitializationMode(request)
@@ -169,8 +173,7 @@ class FmuInstance:
 
     def terminate(self) -> None:
         """Terminate simulation"""
-        if self.instance_id is None:
-            raise RuntimeError("Not instantiated")
+        self._require_instance()
 
         request = TerminateRequest(instance_id=self.instance_id)
         response = self.stub.Terminate(request)
@@ -179,8 +182,7 @@ class FmuInstance:
 
     def reset(self) -> None:
         """Reset FMU to initial state"""
-        if self.instance_id is None:
-            raise RuntimeError("Not instantiated")
+        self._require_instance()
 
         request = ResetRequest(instance_id=self.instance_id)
         response = self.stub.Reset(request)
@@ -191,6 +193,7 @@ class FmuInstance:
         """Free FMU instance"""
         if self.instance_id is None:
             return
+        self._require_instance()
 
         request = FreeInstanceRequest(instance_id=self.instance_id)
         response = self.stub.FreeInstance(request)
@@ -218,8 +221,7 @@ class FmuInstance:
             Tuple of (status, event_encountered, terminate_simulation,
                      early_return, last_successful_time)
         """
-        if self.instance_id is None:
-            raise RuntimeError("Not instantiated")
+        self._require_instance()
 
         request = DoStepRequest(
             instance_id=self.instance_id,
@@ -245,8 +247,7 @@ class FmuInstance:
 
     def set_real(self, value_refs: List[int], values: List[float]) -> None:
         """Set Real (Float64) variables"""
-        if self.instance_id is None:
-            raise RuntimeError("Not instantiated")
+        self._require_instance()
         if len(value_refs) != len(values):
             raise ValueError("value_refs and values must have same length")
 
@@ -260,8 +261,7 @@ class FmuInstance:
 
     def get_real(self, value_refs: List[int]) -> List[float]:
         """Get Real (Float64) variables"""
-        if self.instance_id is None:
-            raise RuntimeError("Not instantiated")
+        self._require_instance()
 
         request = GetRealRequest(
             instance_id=self.instance_id,
@@ -276,8 +276,7 @@ class FmuInstance:
 
     def set_int32(self, value_refs: List[int], values: List[int]) -> None:
         """Set Int32 variables"""
-        if self.instance_id is None:
-            raise RuntimeError("Not instantiated")
+        self._require_instance()
         if len(value_refs) != len(values):
             raise ValueError("value_refs and values must have same length")
 
@@ -291,8 +290,7 @@ class FmuInstance:
 
     def get_int32(self, value_refs: List[int]) -> List[int]:
         """Get Int32 variables"""
-        if self.instance_id is None:
-            raise RuntimeError("Not instantiated")
+        self._require_instance()
 
         request = GetInt32Request(
             instance_id=self.instance_id,
@@ -307,8 +305,7 @@ class FmuInstance:
 
     def set_boolean(self, value_refs: List[int], values: List[bool]) -> None:
         """Set Boolean variables"""
-        if self.instance_id is None:
-            raise RuntimeError("Not instantiated")
+        self._require_instance()
         if len(value_refs) != len(values):
             raise ValueError("value_refs and values must have same length")
 
@@ -322,8 +319,7 @@ class FmuInstance:
 
     def get_boolean(self, value_refs: List[int]) -> List[bool]:
         """Get Boolean variables"""
-        if self.instance_id is None:
-            raise RuntimeError("Not instantiated")
+        self._require_instance()
 
         request = GetBooleanRequest(
             instance_id=self.instance_id,
@@ -343,8 +339,7 @@ class FmuInstance:
         Returns:
             Serialized state as bytes
         """
-        if self.instance_id is None:
-            raise RuntimeError("Not instantiated")
+        self._require_instance()
 
         request = GetStateRequest(instance_id=self.instance_id)
         response = self.stub.GetState(request)
@@ -360,8 +355,7 @@ class FmuInstance:
         Args:
             serialized_state: Serialized state bytes from get_state()
         """
-        if self.instance_id is None:
-            raise RuntimeError("Not instantiated")
+        self._require_instance()
 
         request = SetStateRequest(
             instance_id=self.instance_id,
