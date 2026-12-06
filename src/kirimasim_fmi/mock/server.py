@@ -372,8 +372,9 @@ class MockFmi3RemoteServicer(Fmi3RemoteServicer):
         last_successful_time = t_current + h
 
         if self.enable_events and early_return_allowed:
-            # Check if there's an event in this step
-            for event_t in self.event_times:
+            # Check if there's an event in this step: the earliest one,
+            # whatever the order of the event times given
+            for event_t in sorted(self.event_times):
                 if self.event_at_current_point:
                     hit = (t_current <= event_t <= t_current + h
                            and event_t not in fmu.reported_events)

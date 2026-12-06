@@ -155,7 +155,7 @@ M0 での各部分のつながりは次のとおりです。
 - 大きさ h の `DoStep` は t を h 進め、4 つの値を書き直します。`Set*` はどの値の参照番号にも書けますが、0、1、10、20 は次のステップで書き直されます。知らない参照番号の `Get*` は 0 か偽を返します。
 - `SetupExperiment` は t を開始時刻にします。`terminate_simulation` は、t が終了時刻（指定がなければ 10.0）に達すると真になります。
 - 知らない `instance_id` のリクエストには `ERROR` を返します。ただし `FreeInstance` には `WARNING` を返します。
-- `--events` を付けると、早期リターンを許した `DoStep` の区間 (t, t + h] にイベントの時刻があれば、その時刻で早期リターンします。`event_encountered` と `early_return` が真になります。FMI 3.0.2 では `lastSuccessfulTime` が `fmi3DoStep` から戻るときの FMU の内部時刻なので、インスタンスはその時刻まで進んで止まります。通信点そのもののイベントでは、元の時刻にとどまります。
+- `--events` を付けると、早期リターンを許した `DoStep` の区間 (t, t + h] にイベントの時刻があれば、その中で最も早い時刻（時刻を与えた順によらない）で早期リターンします。`event_encountered` と `early_return` が真になります。FMI 3.0.2 では `lastSuccessfulTime` が `fmi3DoStep` から戻るときの FMU の内部時刻なので、インスタンスはその時刻まで進んで止まります。通信点そのもののイベントでは、元の時刻にとどまります。
 - 状態は UTF-8 の JSON のオブジェクトで、キーはちょうど `current_time`、`step_count`、`real_vars`、`int32_vars`、`boolean_vars` です。3 つの表は、10 進の文字列で書いた値の参照番号から値への対応です。`SetState` は何かを変える前に状態全体を確かめ、壊れた JSON、足りないキーや余分なキー、型の違う値や範囲外の値、uint32 でない参照番号には、メッセージ付きで `ERROR` を返します。モックは pickle を使いません。
 
 | オプション | 意味 |

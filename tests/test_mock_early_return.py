@@ -46,3 +46,16 @@ def test_early_return_at_the_communication_point_stays_there(start_mock):
     assert fmu.get_int32([10]) == [0]
     fmu.free_instance()
     fmu.disconnect()
+
+
+def test_early_return_at_the_earliest_event_in_any_order(start_mock):
+    # --event-times 5,2.5: a step over both returns at 2.5, not at the
+    # first time listed.
+    address, _ = start_mock(enable_events=True, event_times=[5.0, 2.5])
+    fmu = initialized(address, 0.0)
+    _, event, _, early, last = fmu.do_step(0.0, 10.0, early_return_allowed=True)
+    assert (event, early, last) == (True, True, 2.5)
+    _, event, _, early, last = fmu.do_step(2.5, 7.5, early_return_allowed=True)
+    assert (event, early, last) == (True, True, 5.0)
+    fmu.free_instance()
+    fmu.disconnect()
