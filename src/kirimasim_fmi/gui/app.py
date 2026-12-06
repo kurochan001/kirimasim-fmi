@@ -7,6 +7,7 @@ PySide6-based graphical interface for FMI simulation with real-time plotting.
 Modern dark theme with gradient effects and smooth animations.
 """
 
+import math
 import os
 import sys
 from collections import deque
@@ -241,6 +242,10 @@ class SimulationThread(QThread):
         try:
             self.log_signal.emit("INFO", "🚀 シミュレーション開始...")
 
+            # Checked before anything is sent to the backend
+            if not self.config['step_size'] > 0.0:
+                raise ValueError("ステップサイズは 0 より大きくしてください")
+
             # Create FMU instance
             fmu = FmuInstance(
                 server_address=self.config['server_address'],
@@ -271,27 +276,37 @@ class SimulationThread(QThread):
 
             self.log_signal.emit("INFO", "⚙️ 初期化完了")
 
-            # Simulation loop
-            current_time = self.config['start_time']
+            # Simulation loop. The communication points are
+            # start_time + n * step_size, and the last one is stop_time:
+            # adding step_size to the time each step adds up rounding
+            # errors and would step past stop_time, which FMI 3.0.2 makes
+            # an error. The last step is shorter if step_size does not
+            # divide the interval.
+            start_time = self.config['start_time']
             stop_time = self.config['stop_time']
             step_size = self.config['step_size']
+            current_time = start_time
 
             step_count = 0
-            total_steps = int((stop_time - current_time) / step_size)
+            total_steps = (max(1, math.ceil((stop_time - start_time) / step_size - 1e-9))
+                           if stop_time > start_time else 0)
 
-            while current_time < stop_time and self.running:
+            while step_count < total_steps and self.running:
+                next_time = (stop_time if step_count + 1 == total_steps
+                             else start_time + (step_count + 1) * step_size)
+
                 # Execute step
                 status, event, terminate, early_ret, last_time = fmu.do_step(
                     current_time=current_time,
-                    step_size=step_size,
+                    step_size=next_time - current_time,
                     early_return_allowed=False
                 )
 
-                current_time += step_size
+                current_time = next_time
                 step_count += 1
 
                 # Update progress percentage
-                progress_pct = int((step_count / total_steps) * 100)
+                progress_pct = step_count * 100 // total_steps
                 self.progress_percent_signal.emit(progress_pct)
 
                 # Get variables for monitoring
@@ -566,8 +581,9 @@ class FmiMainWindow(QMainWindow):
 
         sim_layout.addWidget(QLabel("ステップサイズ [s]:"), 2, 0)
         self.step_size_input = QDoubleSpinBox()
-        self.step_size_input.setValue(0.1)
         self.step_size_input.setDecimals(4)
+        self.step_size_input.setMinimum(0.0001)  # a step must be > 0
+        self.step_size_input.setValue(0.1)
         self.step_size_input.setSingleStep(0.01)
         sim_layout.addWidget(self.step_size_input, 2, 1)
 
