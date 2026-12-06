@@ -724,6 +724,20 @@ class FmiMainWindow(QMainWindow):
 
         self.append_log("INFO", "🚀 シミュレーション開始")
 
+    def closeEvent(self, event):
+        """Stop a running simulation before the window closes
+
+        Otherwise the thread keeps stepping, its instance is never freed,
+        and Qt aborts the process when the running QThread is destroyed.
+        The thread stops after its current step, then terminates and frees
+        its instance.
+        """
+        if self.simulation_thread is not None and self.simulation_thread.isRunning():
+            self.simulation_thread.stop()
+            self.simulation_thread.wait()
+        self.plot_update_timer.stop()
+        super().closeEvent(event)
+
     def stop_simulation(self):
         """Stop running simulation"""
         if self.simulation_thread and self.simulation_thread.isRunning():

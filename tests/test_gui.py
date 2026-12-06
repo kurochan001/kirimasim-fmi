@@ -132,3 +132,23 @@ def test_simulation_thread_frees_the_instance_after_an_error(qapp, start_mock):
     assert "broken" in finished[0][1]
     assert times == [0.25, 0.5]
     assert servicer.instances == {}  # freed, not left on the backend
+
+
+def test_closing_the_window_stops_the_run(qapp, start_mock):
+    # Without this, the thread keeps running after the window closes, and
+    # Qt aborts the process when the running QThread is destroyed.
+    address, servicer = start_mock()
+    window = app.FmiMainWindow()
+    window.server_input.setText(address)
+    window.stop_time_input.setValue(10000.0)
+    window.step_size_input.setValue(0.0001)  # 10^8 steps: runs until stopped
+    window.start_simulation()
+    thread = window.simulation_thread
+    try:
+        assert thread.isRunning()
+        window.close()
+        assert not thread.isRunning()
+        assert servicer.instances == {}  # terminated and freed
+    finally:
+        thread.stop()
+        thread.wait()
