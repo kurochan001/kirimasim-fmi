@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-labelledby="title desc" xml:lang="ja">
+  <!-- Copyright (c) 2026 The kirimasim-fmi Authors -->
+  <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+  <title id="title">kirimasim シリーズと、その中での kirimasim-fmi の位置</title>
+  <desc id="desc">2026-12-06 時点の kirimasim シリーズ。kirimasim は SystemVerilog シミュレータ、kirimaspice は SPICE 回路シミュレータで、どちらも C++23 で書かれている。kirimasim-ams はその二つをつなぐミックスドシグナルのブリッジで、kirimasim とは VPI で、kirimaspice とはその C API でつながり、マイルストーン M1〜M5 を終えている。kirimasim-tests と kirimasim-uvm-tests は IEEE 1800-2023 SystemVerilog と IEEE 1800.2-2020 UVM の適合性テスト、kirimasim-regress は検証計画から回帰テストを実行するもので、kirimasim をテストするか、その上で動く。予定：kirimasim-ams の M14〜M16 がアナログ・デジタル・ミックスドシグナルのブロックを FMI 3 の Co-Simulation FMU にし、M0 の段階にあるこのリポジトリ kirimasim-fmi が、M5 からそれらを、M1 からはモーターや電源のプラントモデルなどほかのツールの FMU を動かす。M5 では、ここでつないだアナログとデジタルの FMU を、同じ設計を一つにしたミックスドシグナルの FMU と比べる。</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; fill: #243847; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, "Hiragino Sans", monospace; }
+    .title { font-size: 19px; font-weight: 650; }
+    .sub { font-size: 14px; fill: #52616c; }
+    .body { font-size: 16px; }
+    .note { font-size: 13px; fill: #52616c; }
+    .label { font-size: 14px; }
+    .strong { font-weight: 650; }
+  </style>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#798b96"/></marker><marker id="fmi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#145c86"/></marker></defs>
+  <rect width="960" height="600" rx="8" fill="#ffffff"/>
+  <g fill="#f6f7f8" stroke="#c0c8cd">
+    <rect x="24" y="24" width="184" height="84" rx="8"/>
+    <rect x="224" y="24" width="184" height="84" rx="8"/>
+    <rect x="424" y="24" width="184" height="84" rx="8"/>
+  </g>
+  <text x="116" y="50" class="label strong mono" text-anchor="middle">kirimasim-tests</text>
+  <text x="116" y="72" class="note" text-anchor="middle">IEEE 1800-2023</text>
+  <text x="116" y="90" class="note" text-anchor="middle">SystemVerilog の適合性テスト</text>
+  <text x="316" y="50" class="label strong mono" text-anchor="middle">kirimasim-uvm-tests</text>
+  <text x="316" y="72" class="note" text-anchor="middle">IEEE 1800.2-2020</text>
+  <text x="316" y="90" class="note" text-anchor="middle">UVM の適合性テスト</text>
+  <text x="516" y="50" class="label strong mono" text-anchor="middle">kirimasim-regress</text>
+  <text x="516" y="72" class="note" text-anchor="middle">検証計画からの</text>
+  <text x="516" y="90" class="note" text-anchor="middle">回帰テストの実行</text>
+  <path d="M116 108V132 M316 108V132 M516 108V132 M116 132H516" fill="none" stroke="#798b96" stroke-width="2"/>
+  <path d="M154 132V170" fill="none" stroke="#798b96" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="168" y="156" class="note">kirimasim をテストする、またはその上で動く</text>
+  <rect x="24" y="176" width="260" height="96" rx="8" fill="#f6f7f8" stroke="#c0c8cd"/>
+  <rect x="350" y="176" width="260" height="96" rx="8" fill="#f6f7f8" stroke="#c0c8cd"/>
+  <rect x="676" y="176" width="260" height="96" rx="8" fill="#f6f7f8" stroke="#c0c8cd"/>
+  <text x="154" y="206" class="body strong mono" text-anchor="middle">kirimasim</text>
+  <text x="154" y="230" class="label" text-anchor="middle">SystemVerilog シミュレータ</text>
+  <text x="154" y="252" class="note" text-anchor="middle">デジタル · C++23</text>
+  <text x="480" y="206" class="body strong mono" text-anchor="middle">kirimasim-ams</text>
+  <text x="480" y="230" class="label" text-anchor="middle">ミックスドシグナルのブリッジ</text>
+  <text x="480" y="252" class="note" text-anchor="middle">M1〜M5 完了</text>
+  <text x="806" y="206" class="body strong mono" text-anchor="middle">kirimaspice</text>
+  <text x="806" y="230" class="label" text-anchor="middle">SPICE 回路シミュレータ</text>
+  <text x="806" y="252" class="note" text-anchor="middle">アナログ · C++23</text>
+  <path d="M290 224H344" fill="none" stroke="#798b96" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path d="M616 224H670" fill="none" stroke="#798b96" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="317" y="214" class="note" text-anchor="middle">VPI</text>
+  <text x="643" y="214" class="note" text-anchor="middle">C API</text>
+  <path d="M480 272V318" fill="none" stroke="#145c86" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#fmi)"/>
+  <text x="494" y="300" class="note" style="fill: #145c86">M14〜M16、予定</text>
+  <rect x="350" y="324" width="260" height="84" rx="8" fill="#ffffff" stroke="#145c86" stroke-dasharray="6 5"/>
+  <text x="480" y="350" class="label strong" text-anchor="middle">FMI 3 の Co-Simulation FMU</text>
+  <text x="480" y="372" class="note" text-anchor="middle">アナログ M14 · デジタル M15</text>
+  <text x="480" y="390" class="note" text-anchor="middle">ミックスドシグナル M16</text>
+  <path d="M480 408V448" fill="none" stroke="#145c86" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#fmi)"/>
+  <text x="494" y="434" class="note" style="fill: #145c86">M5 から動かす</text>
+  <rect x="350" y="454" width="260" height="86" rx="8" fill="#eff6fa" stroke="#145c86" stroke-width="3"/>
+  <text x="480" y="484" class="body strong mono" text-anchor="middle">kirimasim-fmi</text>
+  <text x="480" y="508" class="label" text-anchor="middle">協調シミュレーションのマスター</text>
+  <text x="480" y="528" class="note" text-anchor="middle" style="fill: #145c86">このリポジトリ · M0 の段階</text>
+  <rect x="676" y="454" width="260" height="86" rx="8" fill="#f6f7f8" stroke="#798b96" stroke-dasharray="6 5"/>
+  <text x="806" y="482" class="label strong" text-anchor="middle">ほかのツールの FMU</text>
+  <text x="806" y="504" class="note" text-anchor="middle">モーターや電源などの</text>
+  <text x="806" y="522" class="note" text-anchor="middle">プラントモデル</text>
+  <path d="M676 497H616" fill="none" stroke="#145c86" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#fmi)"/>
+  <text x="646" y="487" class="note" text-anchor="middle" style="fill: #145c86">M1 から</text>
+  <text x="24" y="474" class="note">M5 では、kirimasim-fmi でつないだ</text>
+  <text x="24" y="494" class="note">アナログとデジタルの FMU を、同じ設計を</text>
+  <text x="24" y="514" class="note">一つにした M16 の FMU と比べる。</text>
+  <rect x="660" y="34" width="28" height="18" rx="4" fill="#eff6fa" stroke="#145c86" stroke-width="3"/>
+  <rect x="660" y="62" width="28" height="18" rx="4" fill="#f6f7f8" stroke="#c0c8cd"/>
+  <rect x="820" y="34" width="28" height="18" rx="4" fill="#ffffff" stroke="#145c86" stroke-dasharray="4 3"/>
+  <rect x="820" y="62" width="28" height="18" rx="4" fill="#f6f7f8" stroke="#798b96" stroke-dasharray="4 3"/>
+  <text x="698" y="48" class="note">このリポジトリ</text>
+  <text x="698" y="76" class="note">あるもの</text>
+  <text x="858" y="48" class="note">予定</text>
+  <text x="858" y="76" class="note">ほかのツール</text>
+  <path d="M16 556H944" stroke="#c6d1d4"/>
+  <text x="20" y="576" class="note">破線の枠と矢印は予定で、まだ作っていない。kirimasim-fmi はまだ FMU ファイルを読み込めない。</text>
+  <text x="20" y="594" class="note">ほかのリポジトリの説明は、2026-12-06 時点のそれぞれの README による。</text>
+</svg>

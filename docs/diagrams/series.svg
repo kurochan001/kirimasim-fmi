@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-labelledby="title desc" xml:lang="en">
+  <!-- Copyright (c) 2026 The kirimasim-fmi Authors -->
+  <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+  <title id="title">The kirimasim series and where kirimasim-fmi stands in it</title>
+  <desc id="desc">The kirimasim series as of 2026-12-06. kirimasim is a SystemVerilog simulator and kirimaspice a SPICE circuit simulator, both in C++23. kirimasim-ams is a mixed-signal bridge between them: it connects to kirimasim through VPI and to kirimaspice through its C API, and its milestones M1 to M5 are complete. kirimasim-tests and kirimasim-uvm-tests are conformance tests of IEEE 1800-2023 SystemVerilog and of IEEE 1800.2-2020 UVM, and kirimasim-regress runs regressions from a verification plan; they test kirimasim or run on it. Planned: kirimasim-ams M14 to M16 are to package analog, digital and mixed-signal blocks as FMI 3 Co-Simulation FMUs, and kirimasim-fmi, this repository, at M0, is to run them from M5, together with FMUs of other tools such as plant models of a motor or a power supply, from M1. In M5 it is to compare the analog and digital FMUs coupled by it with the same design as one mixed-signal FMU.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans CJK JP", sans-serif; fill: #243847; }
+    .mono { font-family: ui-monospace, Menlo, Consolas, "Hiragino Sans", monospace; }
+    .title { font-size: 19px; font-weight: 650; }
+    .sub { font-size: 14px; fill: #52616c; }
+    .body { font-size: 16px; }
+    .note { font-size: 13px; fill: #52616c; }
+    .label { font-size: 14px; }
+    .strong { font-weight: 650; }
+  </style>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#798b96"/></marker><marker id="fmi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#145c86"/></marker></defs>
+  <rect width="960" height="600" rx="8" fill="#ffffff"/>
+  <g fill="#f6f7f8" stroke="#c0c8cd">
+    <rect x="24" y="24" width="184" height="84" rx="8"/>
+    <rect x="224" y="24" width="184" height="84" rx="8"/>
+    <rect x="424" y="24" width="184" height="84" rx="8"/>
+  </g>
+  <text x="116" y="50" class="label strong mono" text-anchor="middle">kirimasim-tests</text>
+  <text x="116" y="72" class="note" text-anchor="middle">IEEE 1800-2023</text>
+  <text x="116" y="90" class="note" text-anchor="middle">SystemVerilog conformance</text>
+  <text x="316" y="50" class="label strong mono" text-anchor="middle">kirimasim-uvm-tests</text>
+  <text x="316" y="72" class="note" text-anchor="middle">IEEE 1800.2-2020</text>
+  <text x="316" y="90" class="note" text-anchor="middle">UVM conformance</text>
+  <text x="516" y="50" class="label strong mono" text-anchor="middle">kirimasim-regress</text>
+  <text x="516" y="72" class="note" text-anchor="middle">regression runs from</text>
+  <text x="516" y="90" class="note" text-anchor="middle">a verification plan</text>
+  <path d="M116 108V132 M316 108V132 M516 108V132 M116 132H516" fill="none" stroke="#798b96" stroke-width="2"/>
+  <path d="M154 132V170" fill="none" stroke="#798b96" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="168" y="156" class="note">test kirimasim or run on it</text>
+  <rect x="24" y="176" width="260" height="96" rx="8" fill="#f6f7f8" stroke="#c0c8cd"/>
+  <rect x="350" y="176" width="260" height="96" rx="8" fill="#f6f7f8" stroke="#c0c8cd"/>
+  <rect x="676" y="176" width="260" height="96" rx="8" fill="#f6f7f8" stroke="#c0c8cd"/>
+  <text x="154" y="206" class="body strong mono" text-anchor="middle">kirimasim</text>
+  <text x="154" y="230" class="label" text-anchor="middle">SystemVerilog simulator</text>
+  <text x="154" y="252" class="note" text-anchor="middle">digital · C++23</text>
+  <text x="480" y="206" class="body strong mono" text-anchor="middle">kirimasim-ams</text>
+  <text x="480" y="230" class="label" text-anchor="middle">mixed-signal bridge</text>
+  <text x="480" y="252" class="note" text-anchor="middle">M1–M5 complete</text>
+  <text x="806" y="206" class="body strong mono" text-anchor="middle">kirimaspice</text>
+  <text x="806" y="230" class="label" text-anchor="middle">SPICE circuit simulator</text>
+  <text x="806" y="252" class="note" text-anchor="middle">analog · C++23</text>
+  <path d="M290 224H344" fill="none" stroke="#798b96" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path d="M616 224H670" fill="none" stroke="#798b96" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="317" y="214" class="note" text-anchor="middle">VPI</text>
+  <text x="643" y="214" class="note" text-anchor="middle">C API</text>
+  <path d="M480 272V318" fill="none" stroke="#145c86" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#fmi)"/>
+  <text x="494" y="300" class="note" style="fill: #145c86">M14–M16, planned</text>
+  <rect x="350" y="324" width="260" height="84" rx="8" fill="#ffffff" stroke="#145c86" stroke-dasharray="6 5"/>
+  <text x="480" y="350" class="label strong" text-anchor="middle">FMI 3 Co-Simulation FMUs</text>
+  <text x="480" y="372" class="note" text-anchor="middle">analog M14 · digital M15</text>
+  <text x="480" y="390" class="note" text-anchor="middle">mixed-signal M16</text>
+  <path d="M480 408V448" fill="none" stroke="#145c86" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#fmi)"/>
+  <text x="494" y="434" class="note" style="fill: #145c86">runs them from M5</text>
+  <rect x="350" y="454" width="260" height="86" rx="8" fill="#eff6fa" stroke="#145c86" stroke-width="3"/>
+  <text x="480" y="484" class="body strong mono" text-anchor="middle">kirimasim-fmi</text>
+  <text x="480" y="508" class="label" text-anchor="middle">FMI 3 co-simulation master</text>
+  <text x="480" y="528" class="note" text-anchor="middle" style="fill: #145c86">this repository · at M0</text>
+  <rect x="676" y="454" width="260" height="86" rx="8" fill="#f6f7f8" stroke="#798b96" stroke-dasharray="6 5"/>
+  <text x="806" y="482" class="label strong" text-anchor="middle">FMUs of other tools</text>
+  <text x="806" y="504" class="note" text-anchor="middle">plant models, such as</text>
+  <text x="806" y="522" class="note" text-anchor="middle">a motor or a power supply</text>
+  <path d="M676 497H616" fill="none" stroke="#145c86" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#fmi)"/>
+  <text x="646" y="487" class="note" text-anchor="middle" style="fill: #145c86">from M1</text>
+  <text x="24" y="474" class="note">In M5, kirimasim-fmi is to compare the</text>
+  <text x="24" y="494" class="note">analog and digital FMUs coupled by it</text>
+  <text x="24" y="514" class="note">with the same design as one M16 FMU.</text>
+  <rect x="660" y="34" width="28" height="18" rx="4" fill="#eff6fa" stroke="#145c86" stroke-width="3"/>
+  <rect x="660" y="62" width="28" height="18" rx="4" fill="#f6f7f8" stroke="#c0c8cd"/>
+  <rect x="820" y="34" width="28" height="18" rx="4" fill="#ffffff" stroke="#145c86" stroke-dasharray="4 3"/>
+  <rect x="820" y="62" width="28" height="18" rx="4" fill="#f6f7f8" stroke="#798b96" stroke-dasharray="4 3"/>
+  <text x="698" y="48" class="note">this repository</text>
+  <text x="698" y="76" class="note">exists</text>
+  <text x="858" y="48" class="note">planned</text>
+  <text x="858" y="76" class="note">another tool</text>
+  <path d="M16 556H944" stroke="#c6d1d4"/>
+  <text x="20" y="576" class="note">Dashed boxes and arrows are planned, not built. kirimasim-fmi loads no FMU files yet.</text>
+  <text x="20" y="594" class="note">The other repositories are described as their READMEs stood on 2026-12-06.</text>
+</svg>

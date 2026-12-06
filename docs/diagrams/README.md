@@ -2,10 +2,11 @@
 
 [日本語](README.ja.md) · [Documentation guide](../README.md) · This English version is canonical. The Japanese version is its translation; where they differ, follow this one.
 
-These diagrams explain kirimasim-fmi as it is at M0, and its plans. The SVG files are the sources: text, paths and shapes with their own styles and a white background, without scripts or downloaded fonts, so that they need no renderer of their own and read the same in GitHub's light and dark themes. The system fonts of each machine draw the text, so its width varies a little. Each has a Japanese version, `NAME.ja.svg`, which the Japanese documents show.
+These diagrams explain kirimasim-fmi as it is at M0, its place in the kirimasim series, and its plans. The SVG files are the sources: text, paths and shapes with their own styles and a white background, without scripts or downloaded fonts, so that they need no renderer of their own and read the same in GitHub's light and dark themes. The system fonts of each machine draw the text, so its width varies a little. Each has a Japanese version, `NAME.ja.svg`, which the Japanese documents show.
 
 | Diagram | What it shows | Shown in |
 | --- | --- | --- |
+| [The kirimasim series](series.svg) | The repositories of the series, how they connect, and where kirimasim-fmi stands, with what is planned | [README](../../README.md) |
 | [Architecture at M0](architecture.svg) | The Python master, the gRPC protocol and the mock backend, and what M1 and M4 change | [README](../../README.md#status), [reference manual](../REFERENCE_MANUAL.md#package) |
 | [The calls of one instance](instance-lifecycle.svg) | The methods of `FmuInstance` in order, the RPC each sends and the FMI state after it | [Reference manual](../REFERENCE_MANUAL.md#fmuinstance), [user manual](../USER_MANUAL.md#use-it-from-python) |
 | [Coordinated rollback](coordinated-rollback.svg) | The steps of `MultiSimulation.do_step_with_rollback` on three instances, and the case H′ ≤ 0 | [Reference manual](../REFERENCE_MANUAL.md#rollback) |
