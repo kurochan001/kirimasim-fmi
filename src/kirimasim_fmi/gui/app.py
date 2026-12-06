@@ -603,8 +603,9 @@ class FmiMainWindow(QMainWindow):
 
         sim_layout.addWidget(QLabel("許容誤差:"), 3, 0)
         self.tolerance_input = QDoubleSpinBox()
-        self.tolerance_input.setValue(1e-6)
+        # Decimals first: with the default two, setValue(1e-6) rounds to 0.0.
         self.tolerance_input.setDecimals(9)
+        self.tolerance_input.setValue(1e-6)
         self.tolerance_input.setSingleStep(1e-7)
         self.tolerance_input.setMaximum(1.0)
         sim_layout.addWidget(self.tolerance_input, 3, 1)

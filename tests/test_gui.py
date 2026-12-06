@@ -111,6 +111,37 @@ def test_step_size_input_cannot_be_zero(qapp):
     window.close()
 
 
+class SetupRecorder(MockFmi3RemoteServicer):
+    """The mock, recording the (tolerance_defined, tolerance) of every SetupExperiment"""
+
+    def __init__(self):
+        super().__init__()
+        self.tolerances = []
+
+    def SetupExperiment(self, request, context):
+        self.tolerances.append((request.tolerance_defined, request.tolerance))
+        return super().SetupExperiment(request, context)
+
+
+def test_window_sends_its_default_tolerance(qapp, start_mock):
+    # A QDoubleSpinBox has two decimals until told otherwise, and rounds the
+    # value it is given to them: 1e-6 set before the decimals becomes 0.0.
+    address, recorder = start_mock(SetupRecorder())
+    window = app.FmiMainWindow()
+    assert window.tolerance_input.value() == pytest.approx(1e-6)
+    window.server_input.setText(address)
+    window.stop_time_input.setValue(1.0)
+    window.start_simulation()
+    thread = window.simulation_thread
+    try:
+        assert thread.wait(30000)
+        assert recorder.tolerances == [(True, pytest.approx(1e-6))]
+    finally:
+        thread.stop()
+        thread.wait()
+        window.close()
+
+
 class FailingStepServicer(MockFmi3RemoteServicer):
     """The mock, answering ERROR to the third DoStep"""
 
