@@ -250,10 +250,12 @@ class MultiSimulation:
             try:
                 if fmu.instance_id:
                     fmu.free_instance()
-                fmu.disconnect()
                 logger.info(f"FMU '{name}' cleaned up")
             except Exception as e:
                 logger.error(f"Failed to cleanup FMU '{name}': {e}")
+            finally:
+                # The channel is closed even if freeing failed.
+                fmu.disconnect()
 
     def __len__(self) -> int:
         """Return number of FMUs"""

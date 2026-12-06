@@ -75,7 +75,7 @@ The examples make the calls in this order:
 | `do_step_with_rollback(step_size)` | A parallel step with a coordinated [rollback](#rollback); returns `(results, had_rollback)` |
 | `check_results(results)` | `(has_errors, should_terminate, has_events)`, each true if any result says so |
 | `save_all_states()`, `restore_all_states(states)` | `get_state` and `set_state` on every instance, by name |
-| `terminate_all()`, `cleanup_all()` | Terminate, or free and disconnect, every instance; errors are logged and the rest continue |
+| `terminate_all()`, `cleanup_all()` | Terminate, or free and disconnect, every instance; errors are logged and the rest continue. `cleanup_all` disconnects an instance even if freeing it fails |
 
 The step methods return one `FmuStepResult` per instance, in the order they finish: `fmu_name`, `status`, `event_encountered`, `terminate_simulation`, `early_return`, `last_successful_time` and `error`. An exception in one instance's step does not stop the others: its result has the status `ERROR`, the exception in `error`, and `current_time` as its time. `current_time` advances by `step_size` only if no instance returned early.
 

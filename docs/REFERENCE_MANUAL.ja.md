@@ -75,7 +75,7 @@ M0 での各部分のつながりは次のとおりです。
 | `do_step_with_rollback(step_size)` | 協調[ロールバック](#ロールバック)付きの並列のステップ。`(results, had_rollback)` を返す |
 | `check_results(results)` | `(has_errors, should_terminate, has_events)`。どれかの結果がそうなら、それぞれ真 |
 | `save_all_states()`、`restore_all_states(states)` | 全インスタンスの `get_state` と `set_state`。名前で対応させる |
-| `terminate_all()`、`cleanup_all()` | 全インスタンスを終了する、または解放して切断する。エラーはログに出し、残りを続ける |
+| `terminate_all()`、`cleanup_all()` | 全インスタンスを終了する、または解放して切断する。エラーはログに出し、残りを続ける。`cleanup_all` は、解放に失敗したインスタンスも切断する |
 
 ステップのメソッドは、インスタンスごとに一つの `FmuStepResult` を、終わった順に返します。項目は `fmu_name`、`status`、`event_encountered`、`terminate_simulation`、`early_return`、`last_successful_time`、`error` です。一つのインスタンスのステップで例外が起きても、ほかは止まりません。その結果は、ステータスが `ERROR`、`error` にその例外、時刻が `current_time` になります。`current_time` は、どのインスタンスも早期リターンしなかったときだけ `step_size` 進みます。
 
