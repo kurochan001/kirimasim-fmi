@@ -26,6 +26,7 @@
 
 - [計画書](notes/plan.ja.md)：出発点と、マイルストーン M0〜M7、完了条件、リスク、未決事項。
 - [プロキシ FMU 計画書](notes/proxy-fmu.ja.md)：提案中の M8。ほかのインポーターが読み込み、`serve` を通して FMU を動かすための FMU と、見つかった関係するプロジェクト。
+- [2026-12-07 のハンドオフ](notes/claude-code-handoff-2026-12-07.ja.md)：kirimasim シリーズのレビューがここに残したこと。
 
 ## 参加する
 

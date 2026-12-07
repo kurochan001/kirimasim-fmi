@@ -26,6 +26,7 @@ The documents in [notes/](notes/) are plans, proposals and records.
 
 - [Plan](notes/plan.md): the starting point, and milestones M0–M7, their completion criteria, risks and open decisions.
 - [Proxy FMU plan](notes/proxy-fmu.md): a proposed M8, an FMU that other importers load to run an FMU through `serve`, with the related projects found.
+- [Handoff of 2026-12-07](notes/claude-code-handoff-2026-12-07.md): what the review of the kirimasim series left here.
 
 ## Taking part
 
