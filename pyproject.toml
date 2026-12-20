@@ -5,7 +5,7 @@
 # grpcio-tools is pinned so that every build generates the same code from
 # proto/; setup.py runs it. The runtime lower bounds below follow its version:
 # the generated code refuses an older grpcio or protobuf.
-requires = ["setuptools>=77", "grpcio-tools==1.86.0"]
+requires = ["setuptools>=77", "grpcio-tools==1.86.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
