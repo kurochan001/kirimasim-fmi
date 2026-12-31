@@ -1,6 +1,6 @@
 # kirimasim-fmi documentation guide
 
-[日本語](README.ja.md) · [Project README](../README.md) · This English version is canonical. The Japanese version is its translation; where they differ, follow this one.
+[Project README](../README.md) · This English version is canonical. The Japanese version is its translation; where they differ, follow this one. · [日本語](README.ja.md)
 
 Written on 2026-12-06 for milestone M0. Choose a document by what you want to do. Where a document and the program disagree, the program is what runs, and the disagreement is a defect in one of them.
 
