@@ -23,7 +23,7 @@
 [文書の案内](docs/README.ja.md) · [ユーザーマニュアル](docs/USER_MANUAL.ja.md) · [リファレンスマニュアル](docs/REFERENCE_MANUAL.ja.md) · [用語集](docs/GLOSSARY.ja.md) · [FAQ](docs/FAQ.ja.md) · [計画書](docs/notes/plan.ja.md)
 
 [![CI](https://github.com/kurochan001/kirimasim-fmi/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kurochan001/kirimasim-fmi/actions/workflows/ci.yml?query=branch%3Amain)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](#モックのバックエンドで試す)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](#モックのバックエンドで試す)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
 Python で書いた FMI 3 の協調シミュレーションのマスターです。FMI 3 の Co-Simulation FMU を動かし、まとめて進め、イベントには早期リターンとロールバックで対応します。kirimasim シリーズの中ではインポーター（FMU を読み込んで動かす側）を受け持ちます。[kirimasim-ams](https://github.com/kurochan001/kirimasim-ams) のマイルストーン M14〜M16 がアナログ・デジタル・ミックスドシグナルの FMU を作り、kirimasim-fmi はそれらを、他のツールで作った FMU と組み合わせて動かす予定です。
@@ -87,7 +87,7 @@ M1 からは、FMI 3.0.2 に従い Co-Simulation に対応した FMU であれ�
 
 ## モックのバックエンドで試す
 
-Python 3.10 以上が要ります。インストールのときに `proto/` から gRPC のコードを生成するので、protoc を入れる必要はありません。
+Python 3.12 以上が要ります。インストールのときに `proto/` から gRPC のコードを生成するので、protoc を入れる必要はありません。
 
 ```sh
 git clone https://github.com/kurochan001/kirimasim-fmi.git

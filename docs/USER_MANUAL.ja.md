@@ -18,7 +18,7 @@
 
 ## 必要なもの
 
-- Python 3.10 以上。CI は Ubuntu 24.04 x86-64 と macOS 26 arm64 で Python 3.10 と 3.15 を動かします。2026-12-06 には macOS 27.2.1 arm64 の Python 3.14.7 でもテストが通りました。Windows は試していません。
+- Python 3.12 以上。CI は Ubuntu 24.04 x86-64 と macOS 26 arm64 で Python 3.12 と 3.15 を動かします。2026-12-06 には macOS 27.2.1 arm64 の Python 3.14.7 でもテストが通りました。Windows は試していません。
 - pip。grpcio と protobuf を入れ、GUI には PySide6 と matplotlib を入れます。
 - protoc は要りません。インストールのときに gRPC のコードを生成します。
 

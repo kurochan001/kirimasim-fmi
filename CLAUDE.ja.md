@@ -34,7 +34,7 @@ python3 tools/check_hygiene.py
 
 - `fmi3_remote.proto` を変えたら、`pip install -e .` をもう一度実行してコードを生成し直します。生成した `*_pb2.py` と `*_pb2_grpc.py` は編集もコミットもしません。
 - 画面のない Linux では、GUI のテストのために `QT_QPA_PLATFORM=offscreen` を設定します。
-- CI は GitHub の標準ランナー、Ubuntu 24.04 x86-64 と macOS 26 arm64 で、Python 3.10 と最新の安定版の Python で動きます。ワークフローはセルフホストのランナーを使いません。ジョブの公開ログに、実行したマシンの名前が出るからです。
+- CI は GitHub の標準ランナー、Ubuntu 24.04 x86-64 と macOS 26 arm64 で、Python 3.12 と最新の安定版の Python で動きます。ワークフローはセルフホストのランナーを使いません。ジョブの公開ログに、実行したマシンの名前が出るからです。
 
 ## テスト
 

@@ -18,7 +18,7 @@ Written on 2026-12-06 for milestone M0. At M0, kirimasim-fmi drives FMU instance
 
 ## Requirements
 
-- Python 3.10 or later. CI runs Python 3.10 and 3.15 on Ubuntu 24.04 x86-64 and macOS 26 arm64; on 2026-12-06 the tests also passed on macOS 27.2.1 arm64 with Python 3.14.7. Windows has not been tried.
+- Python 3.12 or later. CI runs Python 3.12 and 3.15 on Ubuntu 24.04 x86-64 and macOS 26 arm64; on 2026-12-06 the tests also passed on macOS 27.2.1 arm64 with Python 3.14.7. Windows has not been tried.
 - pip, which installs grpcio and protobuf, and for the GUI, PySide6 and matplotlib.
 - No protoc: installing generates the gRPC code.
 

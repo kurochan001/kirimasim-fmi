@@ -5,7 +5,7 @@
 # grpcio-tools is pinned so that every build generates the same code from
 # proto/; setup.py runs it. The runtime lower bounds below follow its version:
 # the generated code refuses an older grpcio or protobuf.
-requires = ["setuptools>=77", "grpcio-tools==1.86.0"]
+requires = ["setuptools>=84.2.1", "grpcio-tools==1.86.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -15,7 +15,7 @@ description = "FMI 3 co-simulation master for the kirimasim series"
 readme = "README.md"
 license = "Apache-2.0 WITH LLVM-exception"
 license-files = ["LICENSE"]
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
     "grpcio>=1.86.0",
     "protobuf>=7.36.2",
@@ -32,7 +32,7 @@ gui = [
     "matplotlib>=3.7",
 ]
 test = [
-    "pytest>=8",
+    "pytest>=9.0.3",
 ]
 
 [project.scripts]
@@ -48,7 +48,7 @@ where = ["src"]
 testpaths = ["tests"]
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py312"
 line-length = 120
 extend-exclude = ["src/kirimasim_fmi/proto/*_pb2*.py"]
 

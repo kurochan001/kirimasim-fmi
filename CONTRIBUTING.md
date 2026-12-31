@@ -46,7 +46,7 @@ The `.proto` file sits in `proto/kirimasim_fmi/proto/`, and is compiled with `-I
 ## Code
 
 - Each file of the project's own code carries the SPDX line `Apache-2.0 WITH LLVM-exception`, after the copyright line `Copyright (c) 2026 The kirimasim-fmi Authors`. Code adapted from kirimasim-ams keeps its copyright line too.
-- Python 3.10 is the oldest supported version: do not use newer syntax. `ruff check .` must pass, with the rules set in `pyproject.toml`.
+- Python 3.12 is the oldest supported version: do not use newer syntax. `ruff check .` must pass, with the rules set in `pyproject.toml`.
 - Public names of the package are exported from `src/kirimasim_fmi/__init__.py`, with docstrings.
 - No code under the GPL or LGPL is taken in. PySide6 is only an optional dependency.
 - Follow [CLAUDE.md](CLAUDE.md), which binds people as well as agents.

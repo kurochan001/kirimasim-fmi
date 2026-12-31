@@ -54,7 +54,7 @@ The plan compares it with FMPy and fmusim, which run one FMU at a time. kirimasi
 
 ### Which Python versions does it support?
 
-Python 3.10 and later. CI runs the oldest, 3.10, and the newest stable one, 3.15, on Ubuntu 24.04 x86-64 and macOS 26 arm64. Windows has not been tried; the plan's decision E10 proposes adding it from M1.
+Python 3.12 and later. CI runs the oldest, 3.12, and the newest stable one, 3.15, on Ubuntu 24.04 x86-64 and macOS 26 arm64. Windows has not been tried; the plan's decision E10 proposes adding it from M1.
 
 ### How is it related to the other kirimasim projects?
 

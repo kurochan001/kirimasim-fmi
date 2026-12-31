@@ -34,7 +34,7 @@ python3 tools/check_hygiene.py
 
 - After changing `fmi3_remote.proto`, run `pip install -e .` again to regenerate the code. Never edit or commit the generated `*_pb2.py` and `*_pb2_grpc.py`.
 - On Linux without a display, set `QT_QPA_PLATFORM=offscreen` for the GUI tests.
-- CI runs on GitHub's standard runners, Ubuntu 24.04 x86-64 and macOS 26 arm64, with Python 3.10 and the newest stable Python. Workflows do not use self-hosted runners: the public logs of a job name the machine that ran it.
+- CI runs on GitHub's standard runners, Ubuntu 24.04 x86-64 and macOS 26 arm64, with Python 3.12 and the newest stable Python. Workflows do not use self-hosted runners: the public logs of a job name the machine that ran it.
 
 ## Tests
 

@@ -23,7 +23,7 @@ Base implementation and verification on published standards and specifications, 
 [Documentation guide](docs/README.md) · [User manual](docs/USER_MANUAL.md) · [Reference manual](docs/REFERENCE_MANUAL.md) · [Glossary](docs/GLOSSARY.md) · [FAQ](docs/FAQ.md) · [Plan](docs/notes/plan.md)
 
 [![CI](https://github.com/kurochan001/kirimasim-fmi/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kurochan001/kirimasim-fmi/actions/workflows/ci.yml?query=branch%3Amain)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](#try-it-with-the-mock-backend)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](#try-it-with-the-mock-backend)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
 An FMI 3 co-simulation master, written in Python. It drives FMI 3 Co-Simulation FMUs and steps them together, with early return and rollback for events. In the kirimasim series it is the importer, the side that loads and runs FMUs: milestones M14–M16 of [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams) make analog, digital and mixed-signal FMUs, and kirimasim-fmi is to run them together with FMUs made by other tools.
@@ -87,7 +87,7 @@ Proposed and not decided: a proxy FMU, as milestone M8 after M4, would let any F
 
 ## Try it with the mock backend
 
-Python 3.10 or later. Installing builds the gRPC code from `proto/`; protoc need not be installed.
+Python 3.12 or later. Installing builds the gRPC code from `proto/`; protoc need not be installed.
 
 ```sh
 git clone https://github.com/kurochan001/kirimasim-fmi.git

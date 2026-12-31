@@ -46,7 +46,7 @@ gRPC のプロトコルの Python のコードは、パッケージをビルド�
 ## コード
 
 - プロジェクト自身のコードの各ファイルには、著作権の行 `Copyright (c) 2026 The kirimasim-fmi Authors` に続けて SPDX の行 `Apache-2.0 WITH LLVM-exception` を入れます。kirimasim-ams から持ってきたコードは、その著作権の行も残します。
-- 対応する最も古い版は Python 3.10 です。それより新しい構文は使わないでください。`pyproject.toml` で決めた規則で `ruff check .` が通る必要があります。
+- 対応する最も古い版は Python 3.12 です。それより新しい構文は使わないでください。`pyproject.toml` で決めた規則で `ruff check .` が通る必要があります。
 - パッケージの公開する名前は、docstring を付けて `src/kirimasim_fmi/__init__.py` から出します。
 - GPL や LGPL のコードは取り込みません。PySide6 は任意の依存にすぎません。
 - 人もエージェントも縛る [CLAUDE.md](CLAUDE.ja.md) に従ってください。
