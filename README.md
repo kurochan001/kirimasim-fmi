@@ -2,6 +2,14 @@
 
 We use AI to assist development. People decide specifications and acceptance. [AI policy](AI_POLICY.md)
 
+[日本語](README.ja.md)
+
+[Documentation guide](docs/README.md) · [User manual](docs/USER_MANUAL.md) · [Reference manual](docs/REFERENCE_MANUAL.md) · [Glossary](docs/GLOSSARY.md) · [FAQ](docs/FAQ.md) · [Plan](docs/notes/plan.md)
+
+[![CI](https://github.com/kurochan001/kirimasim-fmi/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kurochan001/kirimasim-fmi/actions/workflows/ci.yml?query=branch%3Amain)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](#try-it-with-the-mock-backend)
+[![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
+
 ### Use of commercial simulators and other commercial EDA tools
 
 Commercial software licenses may restrict reverse engineering, use of a product to develop competing products, and publication of comparisons and evaluation results.
@@ -18,13 +26,7 @@ This prohibition also covers third-party results, anonymized excerpts and summar
 
 Base implementation and verification on published standards and specifications, minimal examples you create to reproduce the behavior, analytical solutions, independent reference models and open-source tools approved by the project.
 
-[日本語](README.ja.md)
-
-[Documentation guide](docs/README.md) · [User manual](docs/USER_MANUAL.md) · [Reference manual](docs/REFERENCE_MANUAL.md) · [Glossary](docs/GLOSSARY.md) · [FAQ](docs/FAQ.md) · [Plan](docs/notes/plan.md)
-
-[![CI](https://github.com/kurochan001/kirimasim-fmi/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kurochan001/kirimasim-fmi/actions/workflows/ci.yml?query=branch%3Amain)
-[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](#try-it-with-the-mock-backend)
-[![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
+## Project overview
 
 An FMI 3 co-simulation master, written in Python. It drives FMI 3 Co-Simulation FMUs and steps them together, with early return and rollback for events. In the kirimasim series it is the importer, the side that loads and runs FMUs: milestones M14–M16 of [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams) make analog, digital and mixed-signal FMUs, and kirimasim-fmi is to run them together with FMUs made by other tools.
 
