@@ -24,7 +24,7 @@ To avoid license violations, keep development independent and make verification 
 
 This prohibition also covers third-party results, anonymized excerpts and summaries. Sharing this material through file attachments or external links is also prohibited.
 
-Base implementation and verification on published standards and specifications, minimal examples you create to reproduce the behavior, analytical solutions, independent reference models and open-source tools approved by the project.
+Base implementation and verification on published standards and specifications, minimal examples you create to reproduce the behavior, analytical solutions, independent reference models and [open-source tools approved by the project](docs/OPEN_SOURCE_TOOLS.md).
 
 ## Project overview
 
@@ -114,6 +114,8 @@ The [user manual](docs/USER_MANUAL.md) explains each step and the other examples
 The mock backend and the protocol have no authentication or TLS. The mock listens on `127.0.0.1` by default and warns when told to listen on any other address. Do not expose it to a network: whoever reaches the port can drive it. Its saved states are JSON, never pickle. See the [security policy](SECURITY.md).
 
 ## Documentation
+
+[Open-source tools and approved uses](docs/OPEN_SOURCE_TOOLS.md)
 
 - [User manual](docs/USER_MANUAL.md): installing, the mock, the examples, the GUI and the tests.
 - [Reference manual](docs/REFERENCE_MANUAL.md): the Python API, the protocol, rollback, errors and known issues.
